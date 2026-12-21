@@ -69,6 +69,9 @@ MainWindow::MainWindow(QWidget *parent):
     if (current_language=="english")
         LinguistManager::instance()->changeLanguage(LinguistManager::English);
 
+    else if (current_language=="french")
+        LinguistManager::instance()->changeLanguage(LinguistManager::French);
+
     // Layouts.
     _modelGrid.setContentsMargins(0, 0, 0, 0);
     _modelGrid.addWidget(&_horizontalScale, 0, 1, 1, 1);
