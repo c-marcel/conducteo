@@ -23,6 +23,18 @@
 #include <QLocale>
 #include "ThemedIcon.h"
 
+#ifdef _WIN64
+#define MouseIconHeight       18
+#endif
+
+#ifdef __APPLE__
+#define MouseIconHeight       18
+#endif
+
+#ifdef __linux__
+#define MouseIconHeight       18
+#endif
+
 MouseCursorInfos::MouseCursorInfos(QWidget *parent):
     QWidget(parent),
     _layout(this)
@@ -123,6 +135,8 @@ void MouseCursorInfos::paintEvent(QPaintEvent *event)
 {
     // Background.
     QPainter qp(this);
+    const qreal dpr = qp.device()->devicePixelRatioF();
+
     QRect rec(9, 9, width()-18, height()-18);
     QBrush brush(Qt::white);
     qp.setBrush(brush);
@@ -143,10 +157,11 @@ void MouseCursorInfos::paintEvent(QPaintEvent *event)
     qp.drawRect(rec2);
 
     // Draw image.
-    QPixmap pixmap = ThemedIcon::get(":/icons/mouse-2.svg").pixmap(16, 16);
+    QPixmap pixmap = ThemedIcon::get(":/icons/mouse-2.svg").pixmap(MouseIconHeight * dpr, MouseIconHeight * dpr);
+    pixmap.setDevicePixelRatio(dpr);
     int left=10;
     int top=(rec2.height()-pixmap.height())/2;
-    QRect r(10+left, 10+top, pixmap.width(), pixmap.height());
+    QPoint r(10+left, 13+top);
     qp.drawPixmap(r, pixmap);
 
     // Draw text.

@@ -28,11 +28,22 @@
 #include <tools/ToolBox.h>
 #include <LocalData.h>
 #include <tinyxml.h>
-#include <fstream>
 #include <QMenu>
 #include <QFile>
 #include <Log.h>
 #include "ThemedIcon.h"
+
+#ifdef _WIN64
+#define DatabaseIconHeight       32
+#endif
+
+#ifdef __APPLE__
+#define DatabaseIconHeight       32
+#endif
+
+#ifdef __linux__
+#define DatabaseIconHeight       32
+#endif
 
 BoundaryConditionList::BoundaryConditionList(QWidget *parent):
     QWidget(parent),
@@ -199,7 +210,7 @@ void BoundaryConditionList::translate()
 
 void BoundaryConditionList::applyTheme()
 {
-    _headers.setIcon(ThemedIcon::get(":/icons/border-sides.svg").pixmap(16, 16));
+    _headers.setIcon(ThemedIcon::get(":/icons/border-sides.svg").pixmap(DatabaseIconHeight, DatabaseIconHeight));
 
     QColor themedColor  = QColor(199, 229, 245);
 

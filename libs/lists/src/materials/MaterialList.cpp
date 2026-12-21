@@ -42,6 +42,18 @@
 #include <QMenu>
 #include "ThemedIcon.h"
 
+#ifdef _WIN64
+#define DatabaseIconHeight       32
+#endif
+
+#ifdef __APPLE__
+#define DatabaseIconHeight       32
+#endif
+
+#ifdef __linux__
+#define DatabaseIconHeight       32
+#endif
+
 MaterialList::MaterialList(QWidget *parent):
     QWidget(parent),
     _layout(this),
@@ -649,7 +661,7 @@ void MaterialList::translate()
 
 void MaterialList::applyTheme()
 {
-    _headers.setIcon(ThemedIcon::get(":/icons/database.svg").pixmap(16, 16));
+    _headers.setIcon(ThemedIcon::get(":/icons/database.svg").pixmap(DatabaseIconHeight, DatabaseIconHeight));
 
     QColor themedColor = QColor(199, 229, 245);
 

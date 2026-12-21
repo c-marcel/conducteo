@@ -34,7 +34,7 @@ SearchInput::SearchInput(Qt::Orientation o, QWidget *parent):
             &SearchInput::searchInputTextChanged,
             Qt::UniqueConnection);
 
-    _image = ThemedIcon::get(":/icons/search.svg").pixmap(10, 10); 
+    _image = ThemedIcon::get(":/icons/search.svg").pixmap(24, 24);
 }
 
 SearchInput::~SearchInput()
@@ -55,7 +55,7 @@ void SearchInput::paintSection(QPainter *painter, const QRect &rect, int logical
     // Draw image.
     int left=10;
     int top=50+(rect.height()-50-_image.height())/2;
-    QRect r2(left, top, _image.width(), _image.height());
+    QPoint r2(left, top + 13);
     painter->drawPixmap(r2, _image);
 }
 

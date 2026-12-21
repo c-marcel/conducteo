@@ -42,8 +42,8 @@ void CustomHeaderView::paintSection(QPainter *painter, const QRect &rect, int lo
 
     // Draw image.
     int left=10;
-    int top=(rect.height()-_pixmap.height())/2;
-    QRect r(left, top, _pixmap.width(), _pixmap.height());
+    int top=(rect.height()-_pixmap.height())/2 + 15;
+    QPoint r(left, top);
     painter->drawPixmap(r, _pixmap);
     
     // Draw text.
