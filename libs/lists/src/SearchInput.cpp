@@ -22,6 +22,18 @@
 #include <QPainter>
 #include "ThemedIcon.h"
 
+#ifdef _WIN64
+#define IconYOffset       5
+#endif
+
+#ifdef __APPLE__
+#define IconYOffset       5
+#endif
+
+#ifdef __linux__
+#define IconYOffset       13
+#endif
+
 SearchInput::SearchInput(Qt::Orientation o, QWidget *parent):
     CustomHeaderView(o, parent),
     _edit(this)
@@ -55,7 +67,7 @@ void SearchInput::paintSection(QPainter *painter, const QRect &rect, int logical
     // Draw image.
     int left=10;
     int top=50+(rect.height()-50-_image.height())/2;
-    QPoint r2(left, top + 13);
+    QPoint r2(left, top + IconYOffset);
     painter->drawPixmap(r2, _image);
 }
 

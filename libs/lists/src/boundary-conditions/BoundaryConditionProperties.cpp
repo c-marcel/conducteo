@@ -33,8 +33,8 @@
 #define ROW_HEIGHT 12
 
 #ifdef _WIN64
-#define ListHeightAdiabatic 64
-#define ListHeight          105
+#define ListHeightAdiabatic 72
+#define ListHeight          112
 #endif
 
 #ifdef __APPLE__

@@ -3,9 +3,9 @@
 # CPack/NSIS properties.
 set(CPACK_ALL_INSTALL_TYPES Standard)
 set(CPACK_COMPONENTS_ALL_IN_ONE_PACKAGE 1)
-set(CPACK_PACKAGE_NAME "conducteö")
+set(CPACK_PACKAGE_NAME "conducteo")
 set(CPACK_PACKAGE_VENDOR "C. Marcel <clement.marcel@nwanda.fr>")
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "conducteö software")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "conducteo software")
 set(CPACK_NSIS_MUI_ICON "${CMAKE_CURRENT_SOURCE_DIR}\\\\resources\\\\icon.ico")
 set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}\\\\resources\\\\license.txt"   )
 
@@ -15,12 +15,12 @@ set(CPACK_PACKAGE_VERSION_PATCH "${CONDUCTEO_VERSION_PATCH}")
 set(CPACK_PACKAGE_VERSION "${CONDUCTEO_VERSION_MAJOR}.${CONDUCTEO_VERSION_MINOR}")
 
 set(CPACK_COMPONENT_APPLICATION_INSTALL_TYPES Standard)
-set(CPACK_COMPONENT_APPLICATION_DISPLAY_NAME "conducteö")
-set(CPACK_COMPONENT_APPLICATION_DESCRIPTION "Logiciel conducteö (calcul des ponts thermiques)")
+set(CPACK_COMPONENT_APPLICATION_DISPLAY_NAME "conducteo")
+set(CPACK_COMPONENT_APPLICATION_DESCRIPTION "Logiciel conducteo (calcul des ponts thermiques)")
 set(CPACK_COMPONENT_APPLICATION_REQUIRED 1)
 
 set(CPACK_PACKAGE_INSTALL_DIRECTORY "conducteo")
-set(CPACK_NSIS_DISPLAY_NAME "conducteö")
+set(CPACK_NSIS_DISPLAY_NAME "conducteo")
 set(CPACK_NSIS_MODIFY_PATH OFF)
 
 # Conducteo executable.
@@ -83,6 +83,9 @@ install(FILES ${QT_PLUGINS_DIR}/imageformats/qico.dll DESTINATION ./imageformats
 install(FILES ${QT_PLUGINS_DIR}/imageformats/qjpeg.dll DESTINATION ./imageformats COMPONENT application)
 install(FILES ${QT_PLUGINS_DIR}/imageformats/qsvg.dll DESTINATION ./imageformats COMPONENT application)
 
+# Modern style.
+install(FILES ${QT_PLUGINS_DIR}/styles/qmodernwindowsstyle.dll DESTINATION ./styles COMPONENT application)
+
 # Microsoft compiler dependencies.
 # Visual c++ 2017 64 bits.
 install(FILES ${CMAKE_SOURCE_DIR}/install/windows/msvcp140.dll DESTINATION . COMPONENT application)
@@ -91,9 +94,12 @@ install(FILES ${CMAKE_SOURCE_DIR}/install/windows/msvcp140_2.dll DESTINATION . C
 install(FILES ${CMAKE_SOURCE_DIR}/install/windows/vcruntime140.dll DESTINATION . COMPONENT application)
 install(FILES ${CMAKE_SOURCE_DIR}/install/windows/vcruntime140_1.dll DESTINATION . COMPONENT application)
 
+# libz.
+install(FILES ${ZLIB_DLL} DESTINATION . COMPONENT application)
+
 set(CPACK_ALL_INSTALL_TYPES                    Standard                                            )
 set(CPACK_COMPONENT_APPLICATION_INSTALL_TYPES  Standard                                            )
-set(CPACK_COMPONENT_APPLICATION_DISPLAY_NAME   "conducteö"                                         )
+set(CPACK_COMPONENT_APPLICATION_DISPLAY_NAME   "conducteo"                                         )
 set(CPACK_COMPONENT_APPLICATION_DESCRIPTION    "Simulation des ponts thermiques linéiques"         )
 set(CPACK_COMPONENT_APPLICATION_REQUIRED       1                                                   )
 set(CPACK_COMPONENTS_ALL_IN_ONE_PACKAGE        1                                                   )
@@ -107,11 +113,11 @@ set(CPACK_PACKAGE_VERSION_PATCH                ${CONDUCTEO_VERSION_PATCH}       
 
 set(CPACK_PACKAGE_INSTALL_DIRECTORY            "conducteo"                                       )
 set(CPACK_NSIS_MENU_LINKS                      "conducteo.exe" 
-											   "conducteö ${CONDUCTEO_VERSION_MAJOR}.${CONDUCTEO_VERSION_MINOR}"
+											   "conducteo ${CONDUCTEO_VERSION_MAJOR}.${CONDUCTEO_VERSION_MINOR}"
 											   "documentation/documentation.pdf"
 											   "Manuel d'utilisation"                              )
 set(CPACK_NSIS_MUI_ICON                        "${CMAKE_SOURCE_DIR}\\\\resources\\\\icon.ico"      )
-set(CPACK_NSIS_DISPLAY_NAME                    "conducteö"                                         )
+set(CPACK_NSIS_DISPLAY_NAME                    "conducteo"                                         )
 set(CPACK_NSIS_MODIFY_PATH                     OFF                                                 )
 
 set(CPACK_NSIS_CONTACT                         "clement.marcel@nwanda.fr"                          )
@@ -120,6 +126,6 @@ set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON                               
 
  # c2d files association.
 SET(CPACK_NSIS_DEFINES "!include ${CMAKE_SOURCE_DIR}\\\\FileAssociation.nsh \\n !include ${CMAKE_SOURCE_DIR}\\\\RefreshIcon.nsh ")
-SET(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "\\\${registerExtension} \\\"$INSTDIR\\\\conducteo.exe\\\" \\\".c2d\\\" \\\"Fichier conducteö\\\" \\n Call RefreshShellIcons")
+SET(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "\\\${registerExtension} \\\"$INSTDIR\\\\conducteo.exe\\\" \\\".c2d\\\" \\\"Fichier conducteo\\\" \\n Call RefreshShellIcons")
 
 include(CPack)

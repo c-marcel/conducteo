@@ -60,6 +60,16 @@ if (WIN32)
     set(LIBZIP_LIBRARY "${LIBZIP_ROOT_DIRECTORY}/lib/Release/zip.lib")
 endif()
 
+if (WIN32)
+    set(LIBZIP_BUILD_DIRECTORY "" CACHE PATH "Path to libzip build directory")
+    
+    if (NOT LIBZIP_BUILD_DIRECTORY)
+        message(FATAL_ERROR "LIBZIP_BUILD_DIRECTORY is not set. Please set it to your libzip build directory.")
+    endif()
+    
+    set(LIBZIP_LIBRARY "${LIBZIP_BUILD_DIRECTORY}/lib/Release/zip.lib")
+endif()
+
 # zlib.
 if (WIN32)
     set(ZLIB_LIBRARY "" CACHE FILEPATH "Path to zlib library (.lib)")
@@ -67,6 +77,9 @@ if (WIN32)
     if (NOT ZLIB_LIBRARY)
         message(FATAL_ERROR "ZLIB_LIBRARY is not set. Please set it to your zlib library filepath.")
     endif()
+	
+	file(TO_CMAKE_PATH "${ZLIB_LIBRARY}" _zlib_lib_clean)
+	cmake_path(REPLACE_EXTENSION _zlib_lib_clean ".dll" OUTPUT_VARIABLE ZLIB_DLL)
 endif()
 
 # nlohmann-json.
@@ -108,7 +121,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets Core Gui PrintSupport Svg)
 
-# conducteö headers.
+# conducteo headers.
 include_directories("include")
 
 # dependencies.
@@ -131,7 +144,7 @@ include_directories("libs/xml-parser/include")
 
 set(rccs "resources/resources.qrc")
 
-# conducteö software.
+# conducteo software.
 file(GLOB_RECURSE headers "${CMAKE_SOURCE_DIR}/include/*.h")
 file(GLOB_RECURSE headers_libs "${CMAKE_SOURCE_DIR}/libs/*.h")
 file(GLOB_RECURSE sources "${CMAKE_SOURCE_DIR}/src/*.cpp")

@@ -58,12 +58,12 @@ set(MACOSXResources ${bundle_icon} ${pdf_docs} ${pdf_docs_2} ${pdf_docs_4} ${rt_
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0")
 
 # set bundle informations.
-set( MACOSX_BUNDLE_INFO_STRING          "conducteö"                                                                                         )
+set( MACOSX_BUNDLE_INFO_STRING          "conducteo"                                                                                         )
 set( MACOSX_BUNDLE_ICON_FILE            "conducteo.icns"                                                                                    )
 set( MACOSX_BUNDLE_GUI_IDENTIFIER       "conducteo"    																						)
 set( MACOSX_BUNDLE_LONG_VERSION_STRING  "${CONDUCTEO_VERSION_MAJOR}.${CONDUCTEO_VERSION_MINOR}.${CONDUCTEO_VERSION_PATCH}"                  )
-set( MACOSX_BUNDLE_BUNDLE_NAME          "conducteö"                                                                                         )
+set( MACOSX_BUNDLE_BUNDLE_NAME          "conducteo"                                                                                         )
 set( MACOSX_BUNDLE_SHORT_VERSION_STRING "${CONDUCTEO_VERSION_MAJOR}.${CONDUCTEO_VERSION_MINOR}"                                             )
 set( MACOSX_BUNDLE_BUNDLE_VERSION       "${CONDUCTEO_VERSION_MAJOR}.${CONDUCTEO_VERSION_MINOR}.${CONDUCTEO_VERSION_PATCH}"                  )
-set( MACOSX_BUNDLE_COPYRIGHT            "C. MARCEL - 2009-2019"                                                                             )
+set( MACOSX_BUNDLE_COPYRIGHT            "C. MARCEL - 2009-2026"                                                                             )
 	

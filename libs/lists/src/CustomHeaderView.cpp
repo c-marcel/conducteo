@@ -20,6 +20,18 @@
 #include <QApplication>
 #include <QPainter>
 
+#ifdef _WIN64
+#define IconYOffset       5
+#endif
+
+#ifdef __APPLE__
+#define IconYOffset       5
+#endif
+
+#ifdef __linux__
+#define IconYOffset       15
+#endif
+
 CustomHeaderView::CustomHeaderView(Qt::Orientation o, QWidget *parent):
     QHeaderView(o, parent)
 {
@@ -42,7 +54,7 @@ void CustomHeaderView::paintSection(QPainter *painter, const QRect &rect, int lo
 
     // Draw image.
     int left=10;
-    int top=(rect.height()-_pixmap.height())/2 + 15;
+    int top=(rect.height()-_pixmap.height())/2 + IconYOffset;
     QPoint r(left, top);
     painter->drawPixmap(r, _pixmap);
     

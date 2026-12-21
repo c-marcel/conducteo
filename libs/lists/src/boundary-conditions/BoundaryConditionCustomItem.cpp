@@ -29,7 +29,7 @@
 
 #ifdef _WIN64
 #define ExpandedItemAdiabaticHeight     100
-#define ExpandedItemDefaultHeight       135
+#define ExpandedItemDefaultHeight       140
 #endif
 
 #ifdef __APPLE__
