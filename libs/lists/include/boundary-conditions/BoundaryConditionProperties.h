@@ -43,9 +43,9 @@ public:
     void translate();
 
 private slots:
-    void cellChanged(int row, int column);
-    void cellDoubleClicked(int row, int column);
-    void currentSelectedColorChanged(const QColor &);
+    void onCellChanged(int row, int column);
+    void onCellDoubleClicked(int row, int column);
+    void onCurrentSelectedColorChanged(const QColor &);
 
 private:
     void createGrid();

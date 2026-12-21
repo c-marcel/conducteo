@@ -57,8 +57,8 @@ BoundaryConditionProperties::BoundaryConditionProperties(QWidget *parent):
     f.setPixelSize(10);
     setFont(f);
 
-    connect(this, &BoundaryConditionProperties::cellChanged, this, &BoundaryConditionProperties::cellChanged, Qt::UniqueConnection);
-    connect(this, &BoundaryConditionProperties::cellDoubleClicked, this, &BoundaryConditionProperties::cellDoubleClicked, Qt::UniqueConnection);
+    connect(this, &BoundaryConditionProperties::cellChanged, this, &BoundaryConditionProperties::onCellChanged, Qt::UniqueConnection);
+    connect(this, &BoundaryConditionProperties::cellDoubleClicked, this, &BoundaryConditionProperties::onCellDoubleClicked, Qt::UniqueConnection);
 }
 
 BoundaryConditionProperties::~BoundaryConditionProperties()
@@ -100,10 +100,11 @@ void BoundaryConditionProperties::setColor(const QColor &color)
     createGrid();
 }
 
-void BoundaryConditionProperties::cellChanged(int row, int column)
+void BoundaryConditionProperties::onCellChanged(int row, int column)
 {
     if (!_catchUserInputs)
         return;
+
     if (!_editable)
         return;
 
@@ -192,7 +193,7 @@ void BoundaryConditionProperties::cellChanged(int row, int column)
     }
 }
 
-void BoundaryConditionProperties::cellDoubleClicked(int row, int column)
+void BoundaryConditionProperties::onCellDoubleClicked(int row, int column)
 {
     if (!_editable)
         return;
@@ -209,7 +210,7 @@ void BoundaryConditionProperties::cellDoubleClicked(int row, int column)
         connect(&dialog,
                 &QColorDialog::currentColorChanged,
                 this,
-                &BoundaryConditionProperties::currentSelectedColorChanged);
+                &BoundaryConditionProperties::onCurrentSelectedColorChanged);
         dialog.exec();
         QColor color=dialog.selectedColor();
         if (!color.isValid())
@@ -217,7 +218,7 @@ void BoundaryConditionProperties::cellDoubleClicked(int row, int column)
     }
 }
 
-void BoundaryConditionProperties::currentSelectedColorChanged(const QColor &color)
+void BoundaryConditionProperties::onCurrentSelectedColorChanged(const QColor &color)
 {
     item(4, 1)->setBackground(color);
 }
