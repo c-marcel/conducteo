@@ -3,9 +3,14 @@ conducteo (5.0.3-1) unstable; urgency=medium
   * New upstream release.
     - Improve English translations consistency.
     - Make file extension handling case-insensitive.
+    - Theme SVG icons.
+    - Use the system locale language if the UI language is not set.
+    - Fix: UI language was not properly saved.
+    - Fix: custom boundary conditions were not saved.
+    - Fix: some icons had visual glitches.
   * Remove remaining platform-specific files from Debian source tarball.
   
- -- C. Marcel <clement.marcel@nwanda.fr>  Thu, 21 May 2026 15:00:00 +0200
+ -- C. Marcel <clement.marcel@nwanda.fr>  Thu, 21 Dec 2026 10:00:00 +0100
     
 conducteo (5.0.2-1) unstable; urgency=medium
 
