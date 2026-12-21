@@ -33,10 +33,13 @@ CreateMaterial::~CreateMaterial()
 
 void CreateMaterial::exec()
 {
-    Material *material=new Material;
+    Material *material = new Material;
+
     if (!_materialId.empty())
         material->setId(_materialId);
-    _materialId=material->id();
+
+    _materialId = material->id();
+
     material->setCategory(_category);
     Materials::instance()->addMaterialToUserDb(material);
 }

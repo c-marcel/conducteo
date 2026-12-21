@@ -38,8 +38,8 @@
 #endif
 
 #ifdef __linux__
-#define ExpandedItemAdiabaticHeight     70
-#define ExpandedItemDefaultHeight       90
+#define ExpandedItemAdiabaticHeight     80
+#define ExpandedItemDefaultHeight       110
 #endif
 
 BoundaryConditionCustomItem::BoundaryConditionCustomItem():

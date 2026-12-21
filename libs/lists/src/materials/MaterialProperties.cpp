@@ -42,7 +42,7 @@
 #endif
 
 #ifdef __linux__
-#define LIST_HEIGHT 80
+#define LIST_HEIGHT 98
 #endif
 
 MaterialProperties::MaterialProperties(QWidget *parent):

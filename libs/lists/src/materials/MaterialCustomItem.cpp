@@ -41,7 +41,7 @@
 #endif
 
 #ifdef __linux__
-#define ExpandedItemDefaultHeight       100
+#define ExpandedItemDefaultHeight       132
 #endif
 
 MaterialCustomItem::MaterialCustomItem():

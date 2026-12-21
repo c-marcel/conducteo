@@ -43,8 +43,8 @@
 #endif
 
 #ifdef __linux__
-#define ListHeightAdiabatic 38
-#define ListHeight          62
+#define ListHeightAdiabatic 50
+#define ListHeight          82
 #endif
 
 BoundaryConditionProperties::BoundaryConditionProperties(QWidget *parent):
