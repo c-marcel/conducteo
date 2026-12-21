@@ -32,6 +32,7 @@ public:
     static QString getExamplesDir();
     static QString getTemplatesDir();
     static QString getTranslationsDir();
+    static QString getLinuxUsrDir();
 };
 
 #endif

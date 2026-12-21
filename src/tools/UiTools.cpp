@@ -95,7 +95,7 @@ QString UiTools::getBinaryDir()
 #if defined(WIN32) || defined(__APPLE__)
     return QApplication::applicationDirPath();
 #else
-    return "/usr/bin";
+    return getLinuxUsrDir() + "/bin";
 #endif
 }
 
@@ -106,7 +106,7 @@ QString UiTools::getDataDir()
 #elif defined(__APPLE__)
     return appleResourcesDir() + "/data";
 #else
-    return "/usr/share/conducteo/data";
+    return getLinuxUsrDir() + "/share/conducteo/data";
 #endif
 }
 
@@ -117,7 +117,7 @@ QString UiTools::getDocumentationDir()
 #elif defined(__APPLE__)
     return appleResourcesDir() + "/documentation";
 #else
-    return "/usr/share/doc/conducteo";
+    return getLinuxUsrDir() + "/share/doc/conducteo";
 #endif
 }
 
@@ -128,7 +128,7 @@ QString UiTools::getExamplesDir()
 #elif defined(__APPLE__)
     return appleResourcesDir() + "/examples";
 #else
-    return "/usr/share/doc/conducteo/examples";
+    return getLinuxUsrDir() + "/share/doc/conducteo/examples";
 #endif
 }
 
@@ -139,7 +139,7 @@ QString UiTools::getTemplatesDir()
 #elif defined(__APPLE__)
     return appleResourcesDir() + "/templates";
 #else
-    return "/usr/share/conducteo/templates";
+    return getLinuxUsrDir() + "/share/conducteo/templates";
 #endif
 }
 
@@ -150,6 +150,20 @@ QString UiTools::getTranslationsDir()
 #elif defined(__APPLE__)
     return appleResourcesDir() + "/translations";
 #else
-    return "/usr/share/conducteo/translations";
+    return getLinuxUsrDir() + "/share/conducteo/translations";
+#endif
+}
+
+QString UiTools::getLinuxUsrDir()
+{
+#if !defined(WIN32) && !defined(__APPLE__)
+    const QString appDir = qEnvironmentVariable("APPDIR");
+
+    if (!appDir.isEmpty())
+        return QDir(appDir).filePath("usr");
+
+    return "/usr";
+#else
+    return QString();
 #endif
 }
