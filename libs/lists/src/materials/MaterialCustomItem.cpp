@@ -75,6 +75,7 @@ void MaterialCustomItem::setMaterial(Material *material)
 
     if (_id=="106D6720-211C-4090-8C60-7CED671C8580")
         _favoriteEnabled=false;
+
     if (_id=="0BB7BBC8-79A2-4E71-A92F-F8E9033A630B")
         _favoriteEnabled=false;
 }
@@ -92,6 +93,8 @@ void MaterialCustomItem::paintEvent(QPaintEvent *event)
     if (!_extrusion)
         qp.drawRect(r);
 
+    const qreal dpr = qp.device()->devicePixelRatioF();
+
     // Draw image.
     int w=0;
     if (_favoriteEnabled && !_extrusion)
@@ -101,20 +104,25 @@ void MaterialCustomItem::paintEvent(QPaintEvent *event)
             image="star-filled.svg";
         if (_hover && !_favorite)
             image="carambola.svg";
-        QPixmap pixmap = ThemedIcon::get(":/icons/" + image).pixmap(16, 16);
+
+        QPixmap pixmap = ThemedIcon::get(":/icons/" + image).pixmap(25 * dpr, 25 * dpr);
+        pixmap.setDevicePixelRatio(dpr);
         pixmap = pixmap.scaledToHeight(25, Qt::SmoothTransformation);
-        QRect r2(width()-10-pixmap.width(), (25-pixmap.height())/2, pixmap.width(), pixmap.height());
-        qp.drawPixmap(r2, pixmap);
-        w=r2.width();
+
+        QPoint p(width()-10-pixmap.width(), (25-pixmap.height())/2);
+        qp.drawPixmap(p, pixmap);
+        w = pixmap.width();
     }
 
     else if (_extrusion)
     {
-        QPixmap pixmap = ThemedIcon::get(":/icons/slice.svg").pixmap(16, 16);
-        pixmap = pixmap.scaledToHeight(25, Qt::SmoothTransformation);
-        QRect r2(4, 2, pixmap.width(), pixmap.height());
-        qp.drawPixmap(r2, pixmap);
-        w=r2.width();
+        QPixmap pixmap = ThemedIcon::get(":/icons/slice.svg").pixmap(35 * dpr, 35 * dpr);
+        pixmap.setDevicePixelRatio(dpr);
+        pixmap = pixmap.scaledToHeight(35, Qt::SmoothTransformation);
+
+        QPoint p(4, 2);
+        qp.drawPixmap(p, pixmap);
+        w = pixmap.width();
     }
 
     // Draw text.
