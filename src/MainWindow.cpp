@@ -66,6 +66,19 @@ MainWindow::MainWindow(QWidget *parent):
 
     // Initialize linguist manager.
     std::string current_language=LocalData::instance()->getParameter("language");
+
+    // If not set: use locale.
+    if (current_language.empty())
+    {
+        // French.
+        if (QLocale::system().language() == QLocale::French)
+            current_language = "french";
+
+        // Default: english.
+        else
+            current_language = "english";
+    }
+
     if (current_language=="english")
         LinguistManager::instance()->changeLanguage(LinguistManager::English);
 
