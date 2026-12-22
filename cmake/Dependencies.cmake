@@ -32,6 +32,13 @@ if(CONDUCTEO_USE_BUNDLED_DEPS)
     set(ZLIB_BUILD_PUFF OFF CACHE BOOL "" FORCE)
     set(ZLIB_INSTALL OFF CACHE BOOL "" FORCE)
     add_subdirectory("${CMAKE_SOURCE_DIR}/deps/zlib" "${CMAKE_BINARY_DIR}/deps/zlib")
+	
+	if(NOT TARGET ZLIB::ZLIB)
+		add_library(ZLIB::ZLIB ALIAS zlibstatic)
+	endif()
+	
+	set(ZLIB_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/zlib/include" "${CMAKE_CURRENT_BINARY_DIR}/deps/zlib" CACHE PATH "Zlib include dir" FORCE)
+	set(ZLIB_LIBRARY ZLIB::ZLIB CACHE STRING "Zlib library" FORCE)	
     
     # libzip with CMake.
     set(ENABLE_BZIP2 OFF CACHE BOOL "" FORCE)
