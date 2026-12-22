@@ -1,0 +1,30 @@
+# show comments of a zip archive
+return 0
+arguments testcomment.zip
+stdin
+archive_comment
+echo ==
+file_comment -i 0
+echo ==
+file_comment -i 1
+echo ==
+file_comment -i 2
+echo ==
+file_comment -i 3
+end-of-inline-data
+file testcomment.zip testcomment.zip
+stdout
+This is the archive comment for the file.
+
+Long.
+
+Longer.
+
+==
+==
+First one had no comment.
+==
+Third one.
+==
+Last.
+end-of-inline-data

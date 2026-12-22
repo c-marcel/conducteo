@@ -1,0 +1,7 @@
+# zip_open: file doesn't exist
+program tryopen
+arguments nosuchfile
+return 1
+stdout
+opening 'nosuchfile' returned error 9
+end-of-inline-data

@@ -1,0 +1,12 @@
+# namelocate after a file has been deleted and unchanged should succeed.
+arguments test2.zip
+return 0
+stdin
+delete -i 0
+unchange -i 0
+lookup testfile.txt
+end-of-inline-data
+file test2.zip test2.zip
+stdout
+0: testfile.txt
+end-of-inline-data

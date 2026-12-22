@@ -1,0 +1,541 @@
+// This file is part of Eigen, a lightweight C++ template library
+// for linear algebra.
+//
+// Copyright (C) 2010-2011 Gael Guennebaud <gael.guennebaud@inria.fr>
+//
+// This Source Code Form is subject to the terms of the Mozilla
+// Public License v. 2.0. If a copy of the MPL was not distributed
+// with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
+// SPDX-License-Identifier: MPL-2.0
+
+#ifndef EIGEN_TRANSPOSITIONS_H
+#define EIGEN_TRANSPOSITIONS_H
+
+// IWYU pragma: private
+#include "./InternalHeaderCheck.h"
+
+namespace Eigen {
+
+template <typename Derived>
+class TranspositionsBase {
+  using Traits = internal::traits<Derived>;
+
+ public:
+  using IndicesType = typename Traits::IndicesType;
+  using StorageIndex = typename IndicesType::Scalar;
+  using Index = Eigen::Index;  ///< \deprecated since Eigen 3.3
+
+  EIGEN_DEVICE_FUNC Derived& derived() { return *static_cast<Derived*>(this); }
+  EIGEN_DEVICE_FUNC const Derived& derived() const { return *static_cast<const Derived*>(this); }
+
+  /** Copies the \a other transpositions into \c *this */
+  template <typename OtherDerived>
+  Derived& operator=(const TranspositionsBase<OtherDerived>& other) {
+    indices() = other.indices();
+    return derived();
+  }
+
+  /** \returns the number of transpositions */
+  EIGEN_DEVICE_FUNC Index size() const { return indices().size(); }
+  /** \returns the number of rows of the equivalent permutation matrix */
+  EIGEN_DEVICE_FUNC Index rows() const { return indices().size(); }
+  /** \returns the number of columns of the equivalent permutation matrix */
+  EIGEN_DEVICE_FUNC Index cols() const { return indices().size(); }
+
+  /** Direct access to the underlying index vector */
+  EIGEN_DEVICE_FUNC inline const StorageIndex& coeff(Index i) const { return indices().coeff(i); }
+  /** Direct access to the underlying index vector */
+  inline StorageIndex& coeffRef(Index i) { return indices().coeffRef(i); }
+  /** Direct access to the underlying index vector */
+  inline const StorageIndex& operator()(Index i) const { return indices()(i); }
+  /** Direct access to the underlying index vector */
+  inline StorageIndex& operator()(Index i) { return indices()(i); }
+  /** Direct access to the underlying index vector */
+  inline const StorageIndex& operator[](Index i) const { return indices()(i); }
+  /** Direct access to the underlying index vector */
+  inline StorageIndex& operator[](Index i) { return indices()(i); }
+
+  /** const version of indices(). */
+  EIGEN_DEVICE_FUNC const IndicesType& indices() const { return derived().indices(); }
+  /** \returns a reference to the stored array representing the transpositions. */
+  EIGEN_DEVICE_FUNC IndicesType& indices() { return derived().indices(); }
+
+  /** Resizes to given size, whose largest index size - 1 must fit \c StorageIndex. */
+  inline void resize(Index newSize) {
+    internal::check_permutation_size<StorageIndex>(newSize);
+    indices().resize(newSize);
+  }
+
+  /** Sets \c *this to represents an identity transformation */
+  void setIdentity() {
+    internal::check_permutation_size<StorageIndex>(size());
+    for (Index i = 0; i < indices().size(); ++i) coeffRef(i) = internal::convert_index<StorageIndex>(i);
+  }
+
+  // FIXME: do we want such methods ?
+  // might be useful when the target matrix expression is complex, e.g.:
+  // object.matrix().block(..,..,..,..) = trans * object.matrix().block(..,..,..,..);
+  /*
+  template<typename MatrixType>
+  void applyForwardToRows(MatrixType& mat) const
+  {
+    for(Index k=0 ; k<size() ; ++k)
+      if(m_indices(k)!=k)
+        mat.row(k).swap(mat.row(m_indices(k)));
+  }
+
+  template<typename MatrixType>
+  void applyBackwardToRows(MatrixType& mat) const
+  {
+    for(Index k=size()-1 ; k>=0 ; --k)
+      if(m_indices(k)!=k)
+        mat.row(k).swap(mat.row(m_indices(k)));
+  }
+  */
+
+  /** \returns the inverse transformation */
+  inline Transpose<TranspositionsBase> inverse() const { return Transpose<TranspositionsBase>(derived()); }
+
+  /** \returns the transpose transformation */
+  inline Transpose<TranspositionsBase> transpose() const { return Transpose<TranspositionsBase>(derived()); }
+
+  /** \returns the adjoint transformation. Its matrix is a real permutation, so this equals transpose() and inverse().
+   */
+  Transpose<TranspositionsBase> adjoint() const { return Transpose<TranspositionsBase>(derived()); }
+};
+
+namespace internal {
+template <int SizeAtCompileTime, int MaxSizeAtCompileTime, typename StorageIndex_>
+struct traits<Transpositions<SizeAtCompileTime, MaxSizeAtCompileTime, StorageIndex_> >
+    : traits<PermutationMatrix<SizeAtCompileTime, MaxSizeAtCompileTime, StorageIndex_> > {
+  using IndicesType = Matrix<StorageIndex_, SizeAtCompileTime, 1, 0, MaxSizeAtCompileTime, 1>;
+  using StorageKind = TranspositionsStorage;
+};
+}  // namespace internal
+
+/** \class Transpositions
+ * \ingroup Core_Module
+ *
+ * \brief Represents a sequence of transpositions (row/column interchange)
+ *
+ * \tparam SizeAtCompileTime the number of transpositions, or Dynamic
+ * \tparam MaxSizeAtCompileTime the maximum number of transpositions, or Dynamic. This optional parameter defaults to
+ * SizeAtCompileTime. Most of the time, you should not have to specify it.
+ *
+ * This class represents a permutation transformation as a sequence of \em n transpositions
+ * \f$[T_{n-1} \ldots T_{i} \ldots T_{0}]\f$. It is internally stored as a vector of integers \c indices.
+ * Each transposition \f$ T_{i} \f$ applied on the left of a matrix (\f$ T_{i} M\f$) interchanges
+ * the rows \c i and \c indices[i] of the matrix \c M.
+ * A transposition applied on the right (e.g., \f$ M T_{i}\f$) yields a column interchange.
+ *
+ * Let \c P be the PermutationMatrix constructed from the transpositions, so that \c P equals the dense matrix of
+ * <tt>tr * Identity</tt>. The interchanges of <tt>tr * X</tt> and <tt>X * tr</tt> are applied for \c i = 0, ..., n-1 in
+ * the stored order, those of the transposed (inverse) sequence for \c i = n-1, ..., 0. For a matrix \c X this gives:
+ *
+ * <table class="manual">
+ * <tr><th>expression</th><th>equals</th></tr>
+ * <tr><td><tt>tr * X</tt></td><td><tt>P * X</tt> (rows \c i and \c indices[i] swapped)</td></tr>
+ * <tr><td><tt>tr.transpose() * X</tt>, <tt>tr.inverse() * X</tt></td><td><tt>P.transpose() * X</tt></td></tr>
+ * <tr><td><tt>X * tr</tt></td><td><tt>X * P.transpose()</tt> (columns \c i and \c indices[i] swapped)</td></tr>
+ * <tr><td><tt>X * tr.transpose()</tt>, <tt>X * tr.inverse()</tt></td><td><tt>X * P</tt></td></tr>
+ * </table>
+ *
+ * Applying LAPACK-style pivots to the columns of a matrix in stored order, as \c laswp does for rows, is thus
+ * <tt>X * tr</tt>. Note that <tt>X * tr</tt> is <tt>X * P.transpose()</tt> and not <tt>X * P</tt> unless the
+ * transpositions commute.
+ *
+ * The table also holds when \c X is a permutation or its inverse, a diagonal matrix, a ScaledPermutationMatrix, a
+ * dense triangular or self-adjoint view, or a sparse matrix. The product with a permutation is a PermutationMatrix,
+ * the product with a diagonal or scaled permutation matrix is a ScaledPermutationMatrix, the product with a view
+ * is a dense expression, and the product with a sparse matrix is a sparse matrix.
+ *
+ * \warning A sequence acts as \c P on the left of its operand and as <tt>P.transpose()</tt> on the right, so a
+ * product is not associative across it: <tt>(A * tr) * B</tt> is <tt>A * P.transpose() * B</tt>, whereas
+ * <tt>A * (tr * B)</tt> is <tt>A * P * B</tt>. For the same reason the product of two sequences is not defined.
+ * Convert one of them to a PermutationMatrix to state which matrix is meant.
+ *
+ * Compared to the class PermutationMatrix, such a sequence of transpositions is what is
+ * computed during a decomposition with pivoting, and it is faster when applying the permutation in-place.
+ *
+ * To apply a sequence of transpositions to a matrix, simply use the operator * as in the following example:
+ * \code
+ * Transpositions tr;
+ * MatrixXf mat;
+ * mat = tr * mat;
+ * \endcode
+ * In this example, we detect that the matrix appears on both side, and so the transpositions
+ * are applied in-place without any temporary or extra copy.
+ *
+ * \sa class PermutationMatrix
+ */
+
+template <int SizeAtCompileTime, int MaxSizeAtCompileTime, typename StorageIndex_>
+class Transpositions
+    : public TranspositionsBase<Transpositions<SizeAtCompileTime, MaxSizeAtCompileTime, StorageIndex_> > {
+  using Traits = internal::traits<Transpositions>;
+
+ public:
+  using Base = TranspositionsBase<Transpositions>;
+  using IndicesType = typename Traits::IndicesType;
+  using StorageIndex = typename IndicesType::Scalar;
+  EIGEN_MAKE_ALIGNED_OPERATOR_NEW_IF(bool(IndicesType::NeedsToAlign))
+
+  inline Transpositions() {}
+
+  /** Copy constructor. */
+  template <typename OtherDerived>
+  inline Transpositions(const TranspositionsBase<OtherDerived>& other) : m_indices(other.indices()) {
+    internal::check_permutation_size<StorageIndex>(m_indices.size());
+  }
+
+  /** Generic constructor from expression of the transposition indices. */
+  template <typename Other>
+  explicit inline Transpositions(const MatrixBase<Other>& indices) : m_indices(indices) {
+    internal::check_permutation_size<StorageIndex>(m_indices.size());
+  }
+
+  /** Copies the \a other transpositions into \c *this */
+  template <typename OtherDerived>
+  Transpositions& operator=(const TranspositionsBase<OtherDerived>& other) {
+    return Base::operator=(other);
+  }
+
+  /** Constructs an uninitialized permutation matrix of given size, whose largest index size - 1 must fit \c
+   * StorageIndex.
+   */
+  inline Transpositions(Index size) : m_indices(size) { internal::check_permutation_size<StorageIndex>(size); }
+
+  /** const version of indices(). */
+  EIGEN_DEVICE_FUNC const IndicesType& indices() const { return m_indices; }
+  /** \returns a reference to the stored array representing the transpositions. */
+  EIGEN_DEVICE_FUNC IndicesType& indices() { return m_indices; }
+
+ protected:
+  IndicesType m_indices;
+};
+
+namespace internal {
+template <int SizeAtCompileTime, int MaxSizeAtCompileTime, typename StorageIndex_, int PacketAccess_>
+struct traits<Map<Transpositions<SizeAtCompileTime, MaxSizeAtCompileTime, StorageIndex_>, PacketAccess_> >
+    : traits<PermutationMatrix<SizeAtCompileTime, MaxSizeAtCompileTime, StorageIndex_> > {
+  using IndicesType = Map<const Matrix<StorageIndex_, SizeAtCompileTime, 1, 0, MaxSizeAtCompileTime, 1>, PacketAccess_>;
+  using StorageIndex = StorageIndex_;
+  using StorageKind = TranspositionsStorage;
+  // A map is a pointer and a size that is often a temporary, so expressions nest it by value, as they do a dense Map.
+  static constexpr unsigned int Flags =
+      traits<PermutationMatrix<SizeAtCompileTime, MaxSizeAtCompileTime, StorageIndex_>>::Flags & ~NestByRefBit;
+};
+}  // namespace internal
+
+template <int SizeAtCompileTime, int MaxSizeAtCompileTime, typename StorageIndex_, int PacketAccess>
+class Map<Transpositions<SizeAtCompileTime, MaxSizeAtCompileTime, StorageIndex_>, PacketAccess>
+    : public TranspositionsBase<
+          Map<Transpositions<SizeAtCompileTime, MaxSizeAtCompileTime, StorageIndex_>, PacketAccess> > {
+  using Traits = internal::traits<Map>;
+
+ public:
+  using Base = TranspositionsBase<Map>;
+  using IndicesType = typename Traits::IndicesType;
+  using StorageIndex = typename IndicesType::Scalar;
+
+  explicit inline Map(const StorageIndex* indicesPtr) : m_indices(indicesPtr) {}
+
+  inline Map(const StorageIndex* indicesPtr, Index size) : m_indices(indicesPtr, size) {}
+
+  /** Refers to the indices that \a other refers to. */
+  Map(const Map& other) = default;
+
+  /** Copies the \a other transpositions into \c *this */
+  template <typename OtherDerived>
+  Map& operator=(const TranspositionsBase<OtherDerived>& other) {
+    return Base::operator=(other);
+  }
+
+#ifndef EIGEN_PARSED_BY_DOXYGEN
+  /** This is a special case of the templated operator=. Its purpose is to
+   * prevent a default operator= from hiding the templated operator=.
+   */
+  Map& operator=(const Map& other) {
+    m_indices = other.m_indices;
+    return *this;
+  }
+#endif
+
+  /** const version of indices(). */
+  EIGEN_DEVICE_FUNC const IndicesType& indices() const { return m_indices; }
+
+  /** \returns a reference to the stored array representing the transpositions. */
+  EIGEN_DEVICE_FUNC IndicesType& indices() { return m_indices; }
+
+ protected:
+  IndicesType m_indices;
+};
+
+namespace internal {
+template <typename IndicesType_>
+struct traits<TranspositionsWrapper<IndicesType_> > : traits<PermutationWrapper<IndicesType_> > {
+  using StorageKind = TranspositionsStorage;
+};
+}  // namespace internal
+
+template <typename IndicesType_>
+class TranspositionsWrapper : public TranspositionsBase<TranspositionsWrapper<IndicesType_> > {
+  using Traits = internal::traits<TranspositionsWrapper>;
+
+ public:
+  using Base = TranspositionsBase<TranspositionsWrapper>;
+  using IndicesType = typename Traits::IndicesType;
+  using StorageIndex = typename IndicesType::Scalar;
+
+  explicit inline TranspositionsWrapper(IndicesType& indices) : m_indices(indices) {}
+
+  /** Copies the \a other transpositions into \c *this */
+  template <typename OtherDerived>
+  TranspositionsWrapper& operator=(const TranspositionsBase<OtherDerived>& other) {
+    return Base::operator=(other);
+  }
+
+  /** const version of indices(). */
+  EIGEN_DEVICE_FUNC const IndicesType& indices() const { return m_indices; }
+
+  /** \returns a reference to the stored array representing the transpositions. */
+  EIGEN_DEVICE_FUNC IndicesType& indices() { return m_indices; }
+
+ protected:
+  typename IndicesType::Nested m_indices;
+};
+
+/** \returns the \a matrix with the \a transpositions applied to the columns.
+ */
+template <typename MatrixDerived, typename TranspositionsDerived>
+EIGEN_DEVICE_FUNC const Product<MatrixDerived, TranspositionsDerived, AliasFreeProduct> operator*(
+    const MatrixBase<MatrixDerived>& matrix, const TranspositionsBase<TranspositionsDerived>& transpositions) {
+  return Product<MatrixDerived, TranspositionsDerived, AliasFreeProduct>(matrix.derived(), transpositions.derived());
+}
+
+/** \returns the \a matrix with the \a transpositions applied to the rows.
+ */
+template <typename TranspositionsDerived, typename MatrixDerived>
+EIGEN_DEVICE_FUNC const Product<TranspositionsDerived, MatrixDerived, AliasFreeProduct> operator*(
+    const TranspositionsBase<TranspositionsDerived>& transpositions, const MatrixBase<MatrixDerived>& matrix) {
+  return Product<TranspositionsDerived, MatrixDerived, AliasFreeProduct>(transpositions.derived(), matrix.derived());
+}
+
+// Template partial specialization for transposed/inverse transpositions
+
+namespace internal {
+
+// transpose() returns this proxy by value, so expressions must nest it by value, as they do an inverse permutation.
+template <typename Derived>
+struct traits<Transpose<TranspositionsBase<Derived>>> : traits<Derived> {
+  static constexpr unsigned int Flags = traits<Derived>::Flags & ~NestByRefBit;
+};
+
+}  // end namespace internal
+
+template <typename TranspositionsDerived>
+class Transpose<TranspositionsBase<TranspositionsDerived> > {
+  using TranspositionType = TranspositionsDerived;
+  using IndicesType = typename TranspositionType::IndicesType;
+
+ public:
+  explicit Transpose(const TranspositionType& t) : m_transpositions(t) {}
+
+  EIGEN_DEVICE_FUNC constexpr Index size() const noexcept { return m_transpositions.size(); }
+  EIGEN_DEVICE_FUNC constexpr Index rows() const noexcept { return m_transpositions.size(); }
+  EIGEN_DEVICE_FUNC constexpr Index cols() const noexcept { return m_transpositions.size(); }
+
+  /** \returns the \a matrix with the inverse transpositions applied to the columns.
+   */
+  template <typename OtherDerived>
+  friend const Product<OtherDerived, Transpose, AliasFreeProduct> operator*(const MatrixBase<OtherDerived>& matrix,
+                                                                            const Transpose& trt) {
+    return Product<OtherDerived, Transpose, AliasFreeProduct>(matrix.derived(), trt);
+  }
+
+  /** \returns the \a matrix with the inverse transpositions applied to the rows.
+   */
+  template <typename OtherDerived>
+  const Product<Transpose, OtherDerived, AliasFreeProduct> operator*(const MatrixBase<OtherDerived>& matrix) const {
+    return Product<Transpose, OtherDerived, AliasFreeProduct>(*this, matrix.derived());
+  }
+
+  EIGEN_DEVICE_FUNC const TranspositionType& nestedExpression() const { return m_transpositions; }
+
+ protected:
+  typename internal::ref_selector<TranspositionType>::type m_transpositions;
+};
+
+namespace internal {
+
+// Describes a factor of a product that is a transposition sequence or the transpose (inverse) of one.
+template <typename Factor, bool IsSequence = std::is_base_of<TranspositionsBase<Factor>, Factor>::value>
+struct transpositions_factor_traits : std::false_type {};
+
+// ProductFactor is the type that a Product nests for the factor: the derived sequence or the transpose of the base.
+template <typename Sequence, bool IsTransposed>
+struct transpositions_factor_traits_base : std::true_type {
+  using IndicesType = typename traits<Sequence>::IndicesType;
+  using SequenceIndex = typename IndicesType::Scalar;
+  // A sequence over narrow indices can be longer than its swap partners can address, so a PermutationMatrix of
+  // the same index type is used only where the compile-time bound on the size fits, and int otherwise. A fixed
+  // bound whose indices exceed the stack allocation limit becomes dynamic, as in transposition_permutation_indices.
+  static constexpr int MaxSize = IndicesType::MaxSizeAtCompileTime;
+  static constexpr bool FitsSequenceIndex =
+      sizeof(SequenceIndex) >= sizeof(int) ||
+      (MaxSize != Dynamic &&
+       (MaxSize <= 1 || std::size_t(MaxSize - 1) <= std::size_t(NumTraits<SequenceIndex>::highest())));
+  using PermutationIndex = std::conditional_t<FitsSequenceIndex, SequenceIndex, int>;
+  static constexpr bool FitsStack =
+      MaxSize != Dynamic && (EIGEN_STACK_ALLOCATION_LIMIT == 0 ||
+                             std::size_t(MaxSize) <= EIGEN_STACK_ALLOCATION_LIMIT / sizeof(PermutationIndex));
+  using PermutationType = PermutationMatrix<FitsStack ? IndicesType::SizeAtCompileTime : Dynamic,
+                                            FitsStack ? MaxSize : Dynamic, PermutationIndex>;
+  using ProductFactor = std::conditional_t<IsTransposed, Transpose<TranspositionsBase<Sequence>>, Sequence>;
+  static constexpr bool Transposed = IsTransposed;
+};
+
+template <typename Sequence>
+struct transpositions_factor_traits<Sequence, true> : transpositions_factor_traits_base<Sequence, false> {
+  static EIGEN_DEVICE_FUNC const Sequence& sequence(const Sequence& factor) { return factor.derived(); }
+};
+
+template <typename Sequence>
+struct transpositions_factor_traits<TranspositionsBase<Sequence>, false>
+    : transpositions_factor_traits_base<Sequence, false> {
+  static EIGEN_DEVICE_FUNC const Sequence& sequence(const TranspositionsBase<Sequence>& factor) {
+    return factor.derived();
+  }
+};
+
+template <typename Sequence>
+struct transpositions_factor_traits<Transpose<TranspositionsBase<Sequence>>, false>
+    : transpositions_factor_traits_base<Sequence, true> {
+  static EIGEN_DEVICE_FUNC const Sequence& sequence(const Transpose<TranspositionsBase<Sequence>>& factor) {
+    return factor.nestedExpression();
+  }
+};
+
+/** \internal \returns the permutation \c Q that \a factor acts as on the given side of a product:
+ * <tt>factor * X == Q * X</tt> for \c OnTheLeft and <tt>X * factor == X * Q</tt> for \c OnTheRight.
+ * A sequence \c tr of the swaps S_0, ..., S_{n-1} acts as P = S_{n-1} ... S_0 on the left and as
+ * P^-1 = S_0 ... S_{n-1} on the right; its transpose acts as P^-1 on the left and as P on the right.
+ */
+template <int Side, typename Factor>
+typename transpositions_factor_traits<Factor>::PermutationType transpositions_as_permutation(const Factor& factor) {
+  using FactorTraits = transpositions_factor_traits<Factor>;
+  using PermutationType = typename FactorTraits::PermutationType;
+  PermutationType permutation(FactorTraits::sequence(factor));  // P
+  EIGEN_IF_CONSTEXPR (FactorTraits::Transposed != (Side == OnTheRight)) return PermutationType(permutation.inverse());
+  return permutation;
+}
+
+}  // end namespace internal
+
+// Products of a transposition sequence, or its transpose, with the structured types whose product with a
+// permutation is again a plain structured object. The sequence is replaced by the permutation it acts as on its
+// side, see the Transpositions class documentation.
+
+/** \returns the permutation \a transpositions times \a permutation, where \a transpositions is a transposition
+ * sequence or its transpose and acts as it does on the rows of a dense matrix.
+ * \relates Transpositions */
+template <typename TranspositionsFactor, typename PermutationDerived,
+          std::enable_if_t<internal::transpositions_factor_traits<TranspositionsFactor>::value, int> = 0>
+auto operator*(const TranspositionsFactor& transpositions, const PermutationBase<PermutationDerived>& permutation) {
+  return internal::transpositions_as_permutation<OnTheLeft>(transpositions) * permutation.derived();
+}
+
+/** \returns the permutation \a permutation times \a transpositions, where \a transpositions is a transposition
+ * sequence or its transpose and acts as it does on the columns of a dense matrix.
+ * \relates Transpositions */
+template <typename PermutationDerived, typename TranspositionsFactor,
+          std::enable_if_t<internal::transpositions_factor_traits<TranspositionsFactor>::value, int> = 0>
+auto operator*(const PermutationBase<PermutationDerived>& permutation, const TranspositionsFactor& transpositions) {
+  return permutation.derived() * internal::transpositions_as_permutation<OnTheRight>(transpositions);
+}
+
+/** \returns the permutation \a transpositions times \a inverse (an inverse permutation), where \a transpositions
+ * is a transposition sequence or its transpose and acts as it does on the rows of a dense matrix.
+ * \relates Transpositions */
+template <typename TranspositionsFactor, typename PermutationType,
+          std::enable_if_t<internal::transpositions_factor_traits<TranspositionsFactor>::value, int> = 0>
+auto operator*(const TranspositionsFactor& transpositions,
+               const InverseImpl<PermutationType, PermutationStorage>& inverse) {
+  return internal::transpositions_as_permutation<OnTheLeft>(transpositions) * inverse.derived();
+}
+
+/** \returns the permutation \a inverse (an inverse permutation) times \a transpositions, where \a transpositions
+ * is a transposition sequence or its transpose and acts as it does on the columns of a dense matrix.
+ * \relates Transpositions */
+template <typename PermutationType, typename TranspositionsFactor,
+          std::enable_if_t<internal::transpositions_factor_traits<TranspositionsFactor>::value, int> = 0>
+auto operator*(const InverseImpl<PermutationType, PermutationStorage>& inverse,
+               const TranspositionsFactor& transpositions) {
+  return inverse.derived() * internal::transpositions_as_permutation<OnTheRight>(transpositions);
+}
+
+/** \returns the ScaledPermutationMatrix \a transpositions times \a diagonal, where \a transpositions is a
+ * transposition sequence or its transpose and acts as it does on the rows of a dense matrix.
+ * \relates Transpositions */
+template <typename TranspositionsFactor, typename DiagonalDerived,
+          std::enable_if_t<internal::transpositions_factor_traits<TranspositionsFactor>::value, int> = 0>
+auto operator*(const TranspositionsFactor& transpositions, const DiagonalBase<DiagonalDerived>& diagonal) {
+  return internal::transpositions_as_permutation<OnTheLeft>(transpositions) * diagonal.derived();
+}
+
+/** \returns the ScaledPermutationMatrix \a diagonal times \a transpositions, where \a transpositions is a
+ * transposition sequence or its transpose and acts as it does on the columns of a dense matrix.
+ * \relates Transpositions */
+template <typename DiagonalDerived, typename TranspositionsFactor,
+          std::enable_if_t<internal::transpositions_factor_traits<TranspositionsFactor>::value, int> = 0>
+auto operator*(const DiagonalBase<DiagonalDerived>& diagonal, const TranspositionsFactor& transpositions) {
+  return diagonal.derived() * internal::transpositions_as_permutation<OnTheRight>(transpositions);
+}
+
+/** \returns the ScaledPermutationMatrix \a transpositions times \a scaled, where \a transpositions is a
+ * transposition sequence or its transpose and acts as it does on the rows of a dense matrix.
+ * \relates Transpositions */
+template <typename TranspositionsFactor, typename ScaledDerived,
+          std::enable_if_t<internal::transpositions_factor_traits<TranspositionsFactor>::value, int> = 0>
+auto operator*(const TranspositionsFactor& transpositions, const ScaledPermutationBase<ScaledDerived>& scaled) {
+  return internal::transpositions_as_permutation<OnTheLeft>(transpositions) * scaled.derived();
+}
+
+/** \returns the ScaledPermutationMatrix \a scaled times \a transpositions, where \a transpositions is a
+ * transposition sequence or its transpose and acts as it does on the columns of a dense matrix.
+ * \relates Transpositions */
+template <typename ScaledDerived, typename TranspositionsFactor,
+          std::enable_if_t<internal::transpositions_factor_traits<TranspositionsFactor>::value, int> = 0>
+auto operator*(const ScaledPermutationBase<ScaledDerived>& scaled, const TranspositionsFactor& transpositions) {
+  return scaled.derived() * internal::transpositions_as_permutation<OnTheRight>(transpositions);
+}
+
+/** \returns the dense matrix expression of the triangular or self-adjoint view \a view with \a transpositions, a
+ * transposition sequence or its transpose, applied to its rows.
+ * \relates Transpositions */
+template <typename TranspositionsFactor, typename ViewDerived,
+          std::enable_if_t<internal::transpositions_factor_traits<TranspositionsFactor>::value, int> = 0>
+EIGEN_DEVICE_FUNC const Product<typename internal::transpositions_factor_traits<TranspositionsFactor>::ProductFactor,
+                                ViewDerived, AliasFreeProduct>
+operator*(const TranspositionsFactor& transpositions, const TriangularBase<ViewDerived>& view) {
+  using FactorTraits = internal::transpositions_factor_traits<TranspositionsFactor>;
+  return Product<typename FactorTraits::ProductFactor, ViewDerived, AliasFreeProduct>(
+      static_cast<const typename FactorTraits::ProductFactor&>(transpositions), view.derived());
+}
+
+/** \returns the dense matrix expression of the triangular or self-adjoint view \a view with \a transpositions, a
+ * transposition sequence or its transpose, applied to its columns.
+ * \relates Transpositions */
+template <typename ViewDerived, typename TranspositionsFactor,
+          std::enable_if_t<internal::transpositions_factor_traits<TranspositionsFactor>::value, int> = 0>
+EIGEN_DEVICE_FUNC const Product<
+    ViewDerived, typename internal::transpositions_factor_traits<TranspositionsFactor>::ProductFactor, AliasFreeProduct>
+operator*(const TriangularBase<ViewDerived>& view, const TranspositionsFactor& transpositions) {
+  using FactorTraits = internal::transpositions_factor_traits<TranspositionsFactor>;
+  return Product<ViewDerived, typename FactorTraits::ProductFactor, AliasFreeProduct>(
+      view.derived(), static_cast<const typename FactorTraits::ProductFactor&>(transpositions));
+}
+
+}  // end namespace Eigen
+
+#endif  // EIGEN_TRANSPOSITIONS_H

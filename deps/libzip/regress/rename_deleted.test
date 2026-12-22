@@ -1,0 +1,12 @@
+# rename deleted entry in zip archive (fails)
+return 1
+arguments testfile.zip 
+stdin
+delete -i 1
+delete -i 3
+rename -i 1 othername
+end-of-inline-data
+file testfile.zip testcomment.zip testcomment13.zip
+stderr
+*stdin*:3: rename: can't rename file at index 1 to 'othername': Entry has been deleted
+end-of-inline-data

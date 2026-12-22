@@ -1,0 +1,7 @@
+# zip_open: count entries for archive with >65k entries
+arguments -c manyfiles.zip count
+return 0
+file manyfiles.zip manyfiles.zip
+stdout
+70000
+end-of-inline-data
