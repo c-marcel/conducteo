@@ -1,1 +1,7 @@
 CMakeLists.txt.user
+*.DS_Store
+CMakeCache.txt
+CMakeFiles
+build
+conducteo.dmg
+

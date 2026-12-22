@@ -17,7 +17,7 @@ file(GLOB_RECURSE sources "${CMAKE_SOURCE_DIR}/src/*.cpp")
 
 # Apple bundle must be set before qt_add_executable() call.
 if (APPLE)
-    include(${CMAKE_SOURCE_DIR}/macos/MacInstaller.cmake)
+    include(${CMAKE_SOURCE_DIR}/cmake/macos/MacInstaller.cmake)
 endif()
 
 qt_add_executable(conducteo MACOSX_BUNDLE ${MACOSXResources} ${CONDUCTEO_LIBS_HEADERS} ${CONDUCTEO_LIBS_SOURCES} ${sources} ${headers} ${rccs} ${CONDUCTEO_TINYXML_SOURCES} ${CONDUCTEO_DXFLIB_SOURCES} ${CONDUCTEO_OS_SPECIFIC_SOURCES})
