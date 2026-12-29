@@ -22,6 +22,7 @@
 #include <numeric/EnvironmentResult.h>
 #include <importer/ThermImporter.h>
 #include <geometry/Point.h>
+#include <unordered_map>
 #include <Eigen/Sparse>
 #include <vector>
 
@@ -305,7 +306,7 @@ private:
     void createMatrix(DbMatrix &matrix_coefficients, Eigen::VectorXd &b, std::vector<CellLine> &lineWithExternalBoundaryCondition, const std::vector<Cell*> &internal_cells, const std::vector<Cell*> &external_cells, const std::vector<Cell*> &external_lookup_table) const;
     void createHumidityMatrix(DbMatrix &matrix_coefficients, Eigen::VectorXd &b, std::vector<CellLine> &lineWithExternalBoundaryCondition, const std::vector<Cell*> &internal_cells, const std::vector<Cell*> &external_cells, const std::vector<Cell*> &external_lookup_table) const;
 
-    unsigned int addCellsIntoCavity(AirCavityFromMesh *cavity, std::vector<Cell*> &cells) const;
+    unsigned int addCellsIntoCavity(AirCavityFromMesh *cavity, std::vector<Cell*> &cells, std::unordered_map<Cell*, unsigned int> &indexes) const;
     double globalPositiveFlux() const;
     double globalFlux() const;
     double compute1dFlux() const;

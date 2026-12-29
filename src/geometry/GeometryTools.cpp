@@ -119,6 +119,24 @@ double GeometryTools::pointDistance(const Line *line, const Point &point)
     return std::hypot(x - projX, y - projY);
 }
 
+// Return true if both ends of line2 are clearly on the same side of line1.
+static bool sameSide(const Line *line1, const Line *line2)
+{
+    const Point p=line1->begin();
+    const Point q=line1->end();
+    const Point r=line2->begin();
+    const Point s=line2->end();
+
+    const double dx=q.x()-p.x();
+    const double dy=q.y()-p.y();
+    const double margin=4.0*POINT_DISTANCE_PRECISION*(std::fabs(dx)+std::fabs(dy));
+
+    const double c1=dx*(r.y()-p.y())-dy*(r.x()-p.x());
+    const double c2=dx*(s.y()-p.y())-dy*(s.x()-p.x());
+
+    return (c1>margin && c2>margin) || (c1<-margin && c2<-margin);
+}
+
 std::vector<Point> GeometryTools::intersectionPoint(const Line *line1, const Line *line2)
 {
     std::vector<Point> points;
@@ -136,6 +154,10 @@ std::vector<Point> GeometryTools::intersectionPoint(const Line *line1, const Lin
     if (line2->yMax()+1.0e-4<line1->yMin())
         return points;
     if (line2->xMax()+1.0e-4<line1->xMin())
+        return points;
+
+    // Both ends of a line are on the same side of the other line: no intersection.
+    if (sameSide(line1, line2) || sameSide(line2, line1))
         return points;
 
     // Consider 4 bounding points.

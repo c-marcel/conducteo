@@ -388,14 +388,19 @@ bool Volume::isSelfIntersected() const
 
 bool Volume::containsPoint(const Point &point) const
 {
+    double xmin = xMin();
+    double xmax = xMax();
+    double ymin = yMin();
+    double ymax = yMax();
+
+    // Quick rejection: the point is outside the bounding box.
+    const double margin=1.0e-4;
+    if (point.x()<xmin-margin || point.x()>xmax+margin || point.y()<ymin-margin || point.y()>ymax+margin)
+        return false;
+
     // If point is a volume defined point, return false.
     if (pointOnCorner(point))
         return false;
-
-    double xmin=xMin();
-    double xmax=xMax();
-    double ymin=yMin();
-    double ymax=yMax();
 
     Point pmin;
     pmin.setX(xmin);
@@ -462,10 +467,6 @@ bool Volume::pointOnCorner(const Point &point) const
     for (unsigned int i=0 ; i<size() ; i++)
     {
         Point p1=at(i)->begin();
-        Point p2=at(i)->end();
-
-        if (GeometryTools::equivalentPoints(p1, point))
-            return true;
         if (GeometryTools::equivalentPoints(p1, point))
             return true;
     }
@@ -873,15 +874,24 @@ void Volume::computeLines()
 
 bool Volume::intersectionWithMesh(Cell *cell) const
 {
-    for (unsigned int i=0 ; i<cell->size() ; i++)
+    const double xmin=cell->xMin();
+    const double xmax=cell->xMax();
+    const double ymin=cell->yMin();
+    const double ymax=cell->yMax();
+
+    for (unsigned int j=0 ; j<_lines.size() ; j++)
     {
-        Line *line=cell->at(i);
-        for (unsigned int j=0 ; j<_lines.size() ; j++)
+        Line *line=_lines.at(j);
+
+        // Line is far from the cell.
+        if (line->xMax()+1.0e-4<xmin || line->xMin()>xmax+1.0e-4 ||
+            line->yMax()+1.0e-4<ymin || line->yMin()>ymax+1.0e-4)
+            continue;
+
+        for (unsigned int i=0 ; i<cell->size() ; i++)
         {
-            if (GeometryTools::intersects(line, _lines.at(j)))
-            {
+            if (GeometryTools::intersects(cell->at(i), line))
                 return true;
-            }
         }
     }
     return false;

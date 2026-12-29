@@ -81,7 +81,7 @@ private:
 
 #define GETLOG Log::instance()
 
-#define DISABLE_LOG
+//#define DISABLE_LOG
 
 // macros definitions.
 #ifndef DISABLE_LOG

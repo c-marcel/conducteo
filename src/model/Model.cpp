@@ -30,6 +30,7 @@
 #include <model/DxfContent.h>
 #include <physics/Material.h>
 #include <model/Annotation.h>
+#include <numeric/CellGrid.h>
 #include <model/Rectangle.h>
 #include <model/Surface.h>
 #include <tools/ToolBox.h>
@@ -2711,13 +2712,20 @@ Line *Model::firstLine(const std::vector<Line*> &lines, int &idx) const
 
 std::vector<Line*> Model::splitCell(Cell *cell, const std::vector<Line*> &surfaces, Volume *ref_volume) const
 {
-    // Copy surfaces.
+    // Copy surfaces close to the cell.
+    const double margin=1.0e-4;
     std::vector<Line*> lines;
     for (unsigned int j=0 ; j<surfaces.size() ; j++)
     {
         Line *line=surfaces.at(j);
-        Line *line2=new Line(*line);
-        lines.push_back(line2);
+        const Point p1=line->begin();
+        const Point p2=line->end();
+
+        if (std::max(p1.x(), p2.x())<cell->xMin()-margin || std::min(p1.x(), p2.x())>cell->xMax()+margin ||
+            std::max(p1.y(), p2.y())<cell->yMin()-margin || std::min(p1.y(), p2.y())>cell->yMax()+margin)
+            continue;
+
+        lines.push_back(new Line(*line));
     }
 
     // Add cell lines.
@@ -2861,9 +2869,20 @@ std::vector<Line*> Model::getAllVisibleNonIntersectedSurfaces() const
 
 bool Model::intersection(Cell *cell, const std::vector<Line*> &lines) const
 {
+    const double xmin=cell->xMin();
+    const double xmax=cell->xMax();
+    const double ymin=cell->yMin();
+    const double ymax=cell->yMax();
+
     for (unsigned int i=0 ; i<lines.size() ; i++)
     {
         Line *line1=lines.at(i);
+
+        // Line is far from the cell.
+        if (line1->xMax()+1.0e-4<xmin || line1->xMin()>xmax+1.0e-4 ||
+            line1->yMax()+1.0e-4<ymin || line1->yMin()>ymax+1.0e-4)
+            continue;
+
         for (unsigned int j=0 ; j<cell->size() ; j++)
         {
             Line *line2=cell->at(j);
@@ -3078,9 +3097,10 @@ void Model::generateMatrix(ErrorHandler *error)
 #endif
 
     // Solve system.
-    Eigen::ConjugateGradient<Eigen::SparseMatrix<double> > cg(A);
-    cg.setTolerance(1.0e-18);
-    Eigen::VectorXd x=cg.solve(b);
+    // The matrix is symmetric negative definite: solve -A.x = -b.
+    const Eigen::SparseMatrix<double> M=-A;
+    Eigen::SimplicialLDLT<Eigen::SparseMatrix<double> > solver(M);
+    Eigen::VectorXd x=-solver.solve(b);
 
     // Dispatch results.
     for (unsigned int i=0 ; i<_mesh->size() ; i++)
@@ -3285,6 +3305,11 @@ std::vector<AirCavityFromMesh*> Model::createCavities(std::vector<Cell*> &unvent
 {
     std::vector<AirCavityFromMesh*> cavities;
 
+    // Index of each cell, to find it without searching.
+    std::unordered_map<Cell*, unsigned int> unventilatedIndexes;
+    for (unsigned int i=0 ; i<unventilated.size() ; i++)
+        unventilatedIndexes[unventilated.at(i)]=i;
+
     for (unsigned int i=0 ; i<unventilated.size() ; i++)
     {
         Cell *cell=unventilated.at(i);
@@ -3296,12 +3321,20 @@ std::vector<AirCavityFromMesh*> Model::createCavities(std::vector<Cell*> &unvent
         cavities.push_back(cavity);
 
         cavity->addCell(cell);
-        unventilated.at(i)=0;
 
-        while (addCellsIntoCavity(cavity, unventilated))
+        unventilated.at(i)=0;
+        unventilatedIndexes.erase(cell);
+
+        while (addCellsIntoCavity(cavity, unventilated, unventilatedIndexes))
         {
+
         }
     }
+
+    // Index of each cell, to find it without searching.
+    std::unordered_map<Cell*, unsigned int> partiallyventilatedIndexes;
+    for (unsigned int i=0 ; i<partiallyVentilated.size() ; i++)
+        partiallyventilatedIndexes[partiallyVentilated.at(i)]=i;
 
     for (unsigned int i=0 ; i<partiallyVentilated.size() ; i++)
     {
@@ -3314,17 +3347,20 @@ std::vector<AirCavityFromMesh*> Model::createCavities(std::vector<Cell*> &unvent
         cavities.push_back(cavity);
 
         cavity->addCell(cell);
-        partiallyVentilated.at(i)=0;
 
-        while (addCellsIntoCavity(cavity, partiallyVentilated))
+        partiallyVentilated.at(i)=0;
+        partiallyventilatedIndexes.erase(cell);
+
+        while (addCellsIntoCavity(cavity, partiallyVentilated, partiallyventilatedIndexes))
         {
+
         }
     }
 
     return cavities;
 }
 
-unsigned int Model::addCellsIntoCavity(AirCavityFromMesh *cavity, std::vector<Cell*> &cells) const
+unsigned int Model::addCellsIntoCavity(AirCavityFromMesh *cavity, std::vector<Cell*> &cells, std::unordered_map<Cell*, unsigned int> &indexes) const
 {
     unsigned int n=0;
     
@@ -3340,17 +3376,8 @@ unsigned int Model::addCellsIntoCavity(AirCavityFromMesh *cavity, std::vector<Ce
                 continue;
 
             // Check if cell_j is into cells vector.
-            int idx=-1;
-            for (unsigned int k=0 ; k<cells.size() ; k++)
-            {
-                if (cells.at(k)==cell_j)
-                {
-                    idx=k;
-                    break;
-                }
-            }
-
-            if (idx==-1)
+            std::unordered_map<Cell*, unsigned int>::iterator it=indexes.find(cell_j);
+            if (it==indexes.end())
             {
                 cell_i->_neighbors.at(j)=0;
                 continue;
@@ -3358,7 +3385,8 @@ unsigned int Model::addCellsIntoCavity(AirCavityFromMesh *cavity, std::vector<Ce
 
             // Add cell_j into cavity.
             cavity->push_back(cell_j);
-            cells.at(idx)=0;
+            cells.at(it->second)=0;
+            indexes.erase(it);
             n++;
         }
     }
@@ -3382,14 +3410,16 @@ void Model::createMatrix(DbMatrix &matrix_coefficients, Eigen::VectorXd &b, std:
     }
 
     // External cells.
+    const CellGrid grid(external_lookup_table);
     for (unsigned int i=0 ; i<external_cells.size() ; i++)
     {
         Cell *cell_i=external_cells.at(i);
+        const std::vector<unsigned int> near_cells=grid.near(cell_i);
 
         // Conduction between cells.
-        for (unsigned int j=0 ; j<external_lookup_table.size() ; j++)
+        for (unsigned int j=0 ; j<near_cells.size() ; j++)
         {
-            Cell *cell_j=external_lookup_table.at(j);
+            Cell *cell_j=external_lookup_table.at(near_cells.at(j));
 
             if (cell_i!=cell_j)
             {
