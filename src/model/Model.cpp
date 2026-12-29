@@ -3414,7 +3414,7 @@ void Model::createMatrix(DbMatrix &matrix_coefficients, Eigen::VectorXd &b, std:
     for (unsigned int i=0 ; i<external_cells.size() ; i++)
     {
         Cell *cell_i=external_cells.at(i);
-        const std::vector<unsigned int> near_cells=grid.near(cell_i);
+        const std::vector<unsigned int> near_cells=grid.closeCells(cell_i);
 
         // Conduction between cells.
         for (unsigned int j=0 ; j<near_cells.size() ; j++)

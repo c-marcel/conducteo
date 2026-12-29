@@ -51,7 +51,7 @@ public:
     }
 
     // Get indexes of cells that may touch the given cell, in increasing order.
-    std::vector<unsigned int> near(const Cell *cell) const
+    std::vector<unsigned int> closeCells(const Cell *cell) const
     {
         const double margin=2.0e-4;
         std::vector<unsigned int> indexes;

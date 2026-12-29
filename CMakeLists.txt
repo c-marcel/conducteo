@@ -5,6 +5,8 @@ project(conducteo-gpl)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
+
 include(cmake/Version.cmake)
 include(cmake/Dependencies.cmake)
 include(cmake/Libraries.cmake)
@@ -35,6 +37,9 @@ enable_testing()
 add_executable(conducteo-tests validations/main.cpp)
 target_link_libraries(conducteo-tests PRIVATE conducteo-core)
 add_test(NAME conducteo-tests COMMAND conducteo-tests)
+
+add_executable(conducteo-benchmark tests/benchmark.cpp)
+target_link_libraries(conducteo-benchmark PRIVATE conducteo-core)
 
 include(cmake/Installers.cmake)
 
