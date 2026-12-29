@@ -20,9 +20,21 @@ if (APPLE)
     include(${CMAKE_SOURCE_DIR}/cmake/macos/MacInstaller.cmake)
 endif()
 
-qt_add_executable(conducteo MACOSX_BUNDLE ${MACOSXResources} ${CONDUCTEO_LIBS_HEADERS} ${CONDUCTEO_LIBS_SOURCES} ${sources} ${headers} ${rccs} ${CONDUCTEO_TINYXML_SOURCES} ${CONDUCTEO_DXFLIB_SOURCES} ${CONDUCTEO_OS_SPECIFIC_SOURCES})
+# Everything except main.cpp, shared by conducteo and conducteo-tests.
+list(REMOVE_ITEM sources "${CMAKE_SOURCE_DIR}/src/main.cpp")
 
-target_link_libraries(conducteo PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::PrintSupport Qt${QT_VERSION_MAJOR}::Svg ${CONDUCTEO_LIBZIP_LIBRARIES} ${CONDUCTEO_TINYXML_LIBRARIES} ${CONDUCTEO_DXFLIB_LIBRARIES} ${CONDUCTEO_EIGEN_LIBRARIES} ${CONDUCTEO_JSON_LIBRARIES} ${CONDUCTEO_ZLIB_LIBRARIES} ${CONDUCTEO_OS_SPECIFIC_LIBRARIES})
+add_library(conducteo-core OBJECT ${CONDUCTEO_LIBS_HEADERS} ${CONDUCTEO_LIBS_SOURCES} ${sources} ${headers} ${CONDUCTEO_TINYXML_SOURCES} ${CONDUCTEO_DXFLIB_SOURCES})
+
+target_link_libraries(conducteo-core PUBLIC Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::PrintSupport Qt${QT_VERSION_MAJOR}::Svg ${CONDUCTEO_LIBZIP_LIBRARIES} ${CONDUCTEO_TINYXML_LIBRARIES} ${CONDUCTEO_DXFLIB_LIBRARIES} ${CONDUCTEO_EIGEN_LIBRARIES} ${CONDUCTEO_JSON_LIBRARIES} ${CONDUCTEO_ZLIB_LIBRARIES} ${CONDUCTEO_OS_SPECIFIC_LIBRARIES})
+
+qt_add_executable(conducteo MACOSX_BUNDLE src/main.cpp ${MACOSXResources} ${rccs} ${CONDUCTEO_OS_SPECIFIC_SOURCES})
+target_link_libraries(conducteo PRIVATE conducteo-core)
+
+# Tests.
+enable_testing()
+add_executable(conducteo-tests validations/main.cpp)
+target_link_libraries(conducteo-tests PRIVATE conducteo-core)
+add_test(NAME conducteo-tests COMMAND conducteo-tests)
 
 include(cmake/Installers.cmake)
 

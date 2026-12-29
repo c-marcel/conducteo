@@ -95,7 +95,7 @@ private:
         #define LOG_WARNING(x) { std::stringstream oss; oss << x ; Log::instance()->add ( (std::string) "WARNING", (std::string) __FUNCTION__, (std::string) oss.str(), (std::string) __FILE__, (int) __LINE__ );  }
         #define LOG_ERROR(x)   { std::stringstream oss; oss << x ; Log::instance()->add ( (std::string) "ERROR",   (std::string) __FUNCTION__, (std::string) oss.str(), (std::string) __FILE__, (int) __LINE__ );  }
         #define LOG_FATAL(x)   { std::stringstream oss; oss << x ; Log::instance()->add ( (std::string) "FATAL",   (std::string) __FUNCTION__, (std::string) oss.str(), (std::string) __FILE__, (int) __LINE__ );  }
-        #define LOG_DATA(x)    { Log::getInstance()->data ( x );  }
+        #define LOG_DATA(x)    { Log::instance()->data ( x );  }
 
     #endif
 #else

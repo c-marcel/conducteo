@@ -32,6 +32,8 @@
 #include <numeric/Cell.h>
 #include <model/Volume.h>
 #include <model/Model.h>
+#include <ScopedTimer.h>
+#include <iomanip>
 #include <sstream>
 
 std::string Tests::exec()
@@ -40,66 +42,49 @@ std::string Tests::exec()
     BoundaryConditions::instance()->informObservers(false);
 
     std::ostringstream report;
-    report<<"conducte\u00F6 [s] validation report"<<std::endl;
+    report<<"conducteo validation report"<<std::endl;
     report<<"*******************************"<<std::endl;
     report<<std::endl;
 
-    std::string success=rotation();
-    report<<"   rotations tests:               "<<success<<std::endl;
+    struct TestCase
+    {
+        const char *name;
+        std::string (Tests::*function)();
+    };
 
-    success=lineIntersection();
-    report<<"   lines inter. tests:            "<<success<<std::endl;
+    const std::vector<TestCase> tests = {
+        {"rotations tests",             &Tests::rotation},
+        {"lines inter. tests",          &Tests::lineIntersection},
+        {"split cells tests",           &Tests::splitCells},
+        {"translations tests",          &Tests::translation},
+        {"scalings tests",              &Tests::scaling},
+        {"closed volumes tests",        &Tests::closedVolume},
+        {"lines cont. pts tests",       &Tests::lineContainsPoint},
+        {"ellipse pt @angle tests",     &Tests::ellipsePointAtAngle},
+        {"volume cont. pt tests",       &Tests::volumeContainsPoint},
+        {"surfaces creation tests (1)", &Tests::createSurfaces},
+        {"surfaces creation tests (2)", &Tests::createSurfaces2},
+        {"surfaces creation tests (3)", &Tests::createSurfaces3},
+        {"surfaces creation tests (4)", &Tests::createSurfaces4},
+        {"circle line inter. tests",    &Tests::circleLineIntersection},
+        {"c2d surfaces creation tests", &Tests::c2dSurfacesCreation},
+        {"EN 10211 tests",              &Tests::en10211Tests},
+        {"EN 10077-2 tests",            &Tests::en10077Tests},
+        {"EN 13370 tests",              &Tests::pluginEn13370},
+        {"psi coefficients tests",      &Tests::psiCoefficients}
+    };
 
-    success=splitCells();
-    report<<"   split cells tests:             "<<success<<std::endl;
+    for (const TestCase &test : tests)
+    {
+        std::cerr << "Running " << test.name << "..." << std::endl;
 
-    success=translation();
-    report<<"   translations tests:            "<<success<<std::endl;
+        ScopedTimer timer(test.name);
+        const std::string success = (this->*test.function)();
 
-    success=scaling();
-    report<<"   scalings tests:                "<<success<<std::endl;
-
-    success=closedVolume();
-    report<<"   closed volumes tests:          "<<success<<std::endl;
-
-    success=lineContainsPoint();
-    report<<"   lines cont. pts tests:         "<<success<<std::endl;
-
-    success=ellipsePointAtAngle();
-    report<<"   ellipse pt @angle tests:       "<<success<<std::endl;
-
-    success=volumeContainsPoint();
-    report<<"   volume cont. pt tests:         "<<success<<std::endl;
-
-    success=createSurfaces();
-    report<<"   surfaces creation tests (1):   "<<success<<std::endl;
-
-    success=createSurfaces2();
-    report<<"   surfaces creation tests (2):   "<<success<<std::endl;
-
-    success=createSurfaces3();
-    report<<"   surfaces creation tests (3):   "<<success<<std::endl;
-
-    success=createSurfaces4();
-    report<<"   surfaces creation tests (4):   "<<success<<std::endl;
-
-    success=circleLineIntersection();
-    report<<"   circle line inter. tests:      "<<success<<std::endl;
-
-    success=c2dSurfacesCreation();
-    report<<"   c2d surfaces creation tests:   "<<success<<std::endl;
-
-    success=en10211Tests();
-    report<<"   EN 10211 tests:                "<<success<<std::endl;
-
-    success=en10077Tests();
-    report<<"   EN 10077-2 tests:              "<<success<<std::endl;
-
-    success=pluginEn13370();
-    report<<"   EN 13370 tests:                "<<success<<std::endl;
-
-    success=psiCoefficients();
-    report<<"   psi coefficients tests:        "<<success<<std::endl;
+        report << "   " << std::left << std::setw(31) << (std::string(test.name) + ":")
+               << std::setw(24) << success
+               << std::right << std::fixed << std::setprecision(1) << std::setw(12) << timer.elapsed() << " ms" << std::endl;
+    }
 
     Materials::instance()->informObservers(true);
     BoundaryConditions::instance()->informObservers(true);

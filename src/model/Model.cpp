@@ -38,8 +38,8 @@
 #include <numeric/Cell.h>
 #include <model/Volume.h>
 #include <model/Image.h>
+#include <ScopedTimer.h>
 #include <tinyxml.h>
-#include <time.h>
 #include <cmath>
 #include <Log.h>
 
@@ -3735,6 +3735,8 @@ void Model::setCurrentErrorHandler(ErrorHandler *error)
 void Model::compute(ErrorHandler *error, bool compute_environments)
 {
     LOG_INFO("Compute model.");
+
+    ScopedTimer timer("Model::compute()");
 
     g_conducteo_aborted=false;
     _psiCoefficient=0.0;

@@ -87,7 +87,7 @@ void LinguistManager::loadTranslations(const QString& language)
     catch (const nlohmann::json::parse_error& e)
     {
         LOG_ERROR("Error while parsing translation file: " + filename);
-        LOG_ERROR("Json error: " + e.what());
+        LOG_ERROR("Json error: " + std::string(e.what()));
         return;
     }
 
