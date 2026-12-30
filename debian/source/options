@@ -8,3 +8,4 @@
 --extend-diff-ignore=(^|/)resources/conducteo\.icns$
 --extend-diff-ignore=(^|/)resources/icon\.ico$
 --extend-diff-ignore=(^|/)resources/license\.txt$
+--extend-diff-ignore=(^|/)deps/.*

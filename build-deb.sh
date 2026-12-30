@@ -15,7 +15,8 @@ git -C ${NAME}-${VERSION} archive \
   --prefix=${NAME}-${VERSION}/ \
   v${VERSION} \
   -- . ':(exclude)install/windows' \
-   ':(exclude)debian' \
+  ':(exclude)debian' \
+  ':(exclude)deps' \
   ':(exclude)resources/windows' \
   ':(exclude)WinInstaller.cmake' \
   ':(exclude)MacInstaller.cmake' \
