@@ -428,20 +428,17 @@ bool Volume::containsPoint(const Point &point) const
     for (unsigned int i=0 ; i<size() ; i++)
     {
         Path::Type type=at(i)->type();
-        if (type==Path::LinePath)
+        if (type == Path::LinePath)
         {
-            Line *line=(Line *) at(i);
+            Line* line = (Line*)at(i);
 
-            if (GeometryTools::intersects(&segment, line))
-            {
-                std::vector<Point> p=GeometryTools::intersectionPoint(&segment, line);
-                n+=p.size();
+            std::vector<Point> p = GeometryTools::intersectionPoint(&segment, line);
+            n += p.size();
 
-                // Point is on a volume corner: cancel et restart.
-                for (unsigned int j=0 ; j<p.size() ; j++)
-                    if (pointOnCorner(p.at(j)))
-                        return containsPoint(point);
-            }
+            // Point is on a volume corner: cancel et restart.
+            for (unsigned int j = 0; j < p.size(); j++)
+                if (pointOnCorner(p.at(j)))
+                    return containsPoint(point);
         }
         else if (type==Path::ArcPath)
         {

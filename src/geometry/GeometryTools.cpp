@@ -137,7 +137,7 @@ static bool sameSide(const Line *line1, const Line *line2)
     return (c1>margin && c2>margin) || (c1<-margin && c2<-margin);
 }
 
-std::vector<Point> GeometryTools::intersectionPoint(const Line *line1, const Line *line2)
+std::vector<Point> GeometryTools::intersectionPoint(const Line* line1, const Line* line2)
 {
     std::vector<Point> points;
 
@@ -147,13 +147,13 @@ std::vector<Point> GeometryTools::intersectionPoint(const Line *line1, const Lin
         return points;
 
     // Optimization.
-    if (line1->xMax()+1.0e-4<line2->xMin())
+    if (line1->xMax() + 1.0e-4 < line2->xMin())
         return points;
-    if (line1->yMax()+1.0e-4<line2->yMin())
+    if (line1->yMax() + 1.0e-4 < line2->yMin())
         return points;
-    if (line2->yMax()+1.0e-4<line1->yMin())
+    if (line2->yMax() + 1.0e-4 < line1->yMin())
         return points;
-    if (line2->xMax()+1.0e-4<line1->xMin())
+    if (line2->xMax() + 1.0e-4 < line1->xMin())
         return points;
 
     // Both ends of a line are on the same side of the other line: no intersection.
@@ -161,49 +161,62 @@ std::vector<Point> GeometryTools::intersectionPoint(const Line *line1, const Lin
         return points;
 
     // Consider 4 bounding points.
-    points.push_back(line1->begin());
-    points.push_back(line1->end());
-    points.push_back(line2->begin());
-    points.push_back(line2->end());
+    Point candidates[5] = { line1->begin(), line1->end(), line2->begin(), line2->end() };
+    unsigned int n = 4;
 
     // Add intersection point if existing.
-    double a=line1->begin().y()-line1->end().y();
-    double b=line1->end().x()-line1->begin().x();
+    double a = line1->begin().y() - line1->end().y();
+    double b = line1->end().x() - line1->begin().x();
 
-    double ap=line2->begin().y()-line2->end().y();
-    double bp=line2->end().x()-line2->begin().x();
-    
-    double delta=b*ap-bp*a;
-    if (std::fabs(delta)>1.0e-12)
+    double ap = line2->begin().y() - line2->end().y();
+    double bp = line2->end().x() - line2->begin().x();
+
+    double delta = b * ap - bp * a;
+    if (std::fabs(delta) > 1.0e-12)
     {
-        double c=(line1->begin().x()-line1->end().x())*line1->begin().y()+(line1->end().y()-line1->begin().y())*line1->begin().x();
-        double cp=(line2->begin().x()-line2->end().x())*line2->begin().y()+(line2->end().y()-line2->begin().y())*line2->begin().x();
+        double c = (line1->begin().x() - line1->end().x()) * line1->begin().y() + (line1->end().y() - line1->begin().y()) * line1->begin().x();
+        double cp = (line2->begin().x() - line2->end().x()) * line2->begin().y() + (line2->end().y() - line2->begin().y()) * line2->begin().x();
 
-        double y=(cp*a-c*ap)/delta;
+        double y = (cp * a - c * ap) / delta;
         double x;
-        if (std::fabs(a)>std::fabs(ap))
-            x=(-b*y-c)/a;
+        if (std::fabs(a) > std::fabs(ap))
+            x = (-b * y - c) / a;
         else
-            x=(-bp*y-cp)/ap;
+            x = (-bp * y - cp) / ap;
 
         Point p;
         p.setX(x);
         p.setY(y);
-        points.push_back(p);
+        candidates[n] = p;
+        n++;
     }
 
-    // Keep points that are near the 2 segments.
-    std::vector<Point> points2;
-    for (unsigned int i=0 ; i<points.size() ; i++)
+    // Keep points that are near the 2 segments, without duplicates.
+    for (unsigned int i = 0; i < n; i++)
     {
-        Point &p=points.at(i);
+        const Point& p = candidates[i];
         if (!containsPoint(line1, p))
             continue;
         if (!containsPoint(line2, p))
             continue;
-        points2.push_back(p);
+
+        bool duplicate = false;
+        for (unsigned int j = 0; j < points.size(); j++)
+        {
+            if (equivalentPoints(points.at(j), p))
+            {
+                duplicate = true;
+                break;
+            }
+        }
+        if (duplicate)
+            continue;
+
+        if (points.empty())
+            points.reserve(2);
+        points.push_back(p);
     }
-    return removeDuplicates(points2);
+    return points;
 }
 
 std::vector<Point> GeometryTools::removeDuplicates(const std::vector<Point> &points)
