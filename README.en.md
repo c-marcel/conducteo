@@ -15,7 +15,7 @@
 - Import of DXF files and THERM models
 - Calculation reports in PDF and DocX formats
 
-The user interface is available in French and English. The materials database and most of the documentation are in French for now.
+The user interface and the materials database are available in French and English. Most of the documentation is in French for now.
 
 ## Installation
 
@@ -50,10 +50,12 @@ Details are given in the [validation report](install/documentation/validations.p
 You do not need to be a programmer to help. You can:
 
 - report a problem or suggest an idea;
-- translate the documentation and the materials database into English;
+- translate the documentation into English;
 - test new versions on Windows, macOS or Linux;
 - suggest new validation cases;
 - fix or develop, in C++ and Qt.
+
+The [CONTRIBUTING](CONTRIBUTING.md) file (in French) explains how to build conducteo and how the code is organized.
 
 To get started, or just to talk about it, [open an issue](https://github.com/conducteo/conducteo/issues). Messages in English or French are welcome.
 

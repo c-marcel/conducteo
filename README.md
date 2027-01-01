@@ -48,10 +48,12 @@ Tout est détaillé dans le [dossier de validation](install/documentation/valida
 Il n'est pas nécessaire de savoir programmer pour aider. Vous pouvez :
 
 - signaler un problème ou proposer une idée ;
-- traduire en anglais la documentation et la base de matériaux ;
+- traduire en anglais la documentation ;
 - tester les nouvelles versions sous Windows, macOS ou Linux ;
 - proposer de nouveaux cas de validation ;
 - corriger ou développer, en C++ et Qt.
+
+Le fichier [CONTRIBUTING](CONTRIBUTING.md) explique comment compiler conducteo et comment le code est organisé.
 
 Pour commencer, ou simplement pour en discuter, [ouvrez un ticket](https://github.com/conducteo/conducteo/issues).
 
