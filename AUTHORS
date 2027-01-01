@@ -1,0 +1,19 @@
+conducteo - logiciel libre de calcul des ponts thermiques en 2D
+
+Auteur
+------
+Clément Marcel
+
+Contributeurs
+-------------
+Jacques Chareyron    passage de Qt 5 à Qt 6, mise à jour des bibliothèques (v5.0.0)
+Neocle               version macOS
+Arnaud Le Cam        icônes adaptées au thème clair ou sombre, compilation sous Windows
+
+Remerciements
+-------------
+Wookey               accompagnement pour l'entrée de conducteo dans Debian
+Manoël Verdiel       création du logo
+
+Vous avez contribué à conducteo et votre nom manque, ou vous préférez apparaître
+autrement ? Dites-le ici : https://github.com/conducteo/conducteo/issues
