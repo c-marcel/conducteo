@@ -4,6 +4,8 @@
 
 - **Corrigé** : interface très lente sous Linux avec Wayland (survol, zoom, dessin).
 - **Ajouté** : fichiers AUTHORS, CHANGELOG et THIRD-PARTY-LICENSES.
+- **Ajouté** : fichier CONTRIBUTING.md.
+- **Modifié** : README.
 
 ## 5.0.4 (30/12/2026)
 
