@@ -51,7 +51,11 @@ set_source_files_properties(${mac_translations} PROPERTIES MACOSX_PACKAGE_LOCATI
 file (GLOB examples "${CMAKE_SOURCE_DIR}/install/examples/*.c2d")
 set_source_files_properties(${examples} PROPERTIES MACOSX_PACKAGE_LOCATION Resources/examples)
 
-set(MACOSXResources ${bundle_icon} ${pdf_docs} ${pdf_docs_2} ${pdf_docs_4} ${rt_db} ${mac_translations} ${examples} ${mac_docx_template} ${mac_docx_template_2} ${mac_docx_template_3} ${mac_docx_template_4} ${validations_data_en10211} ${validations_data_en10077} ${validations_data_common} ${tutorial_data} ${pdf_docs_3})
+# Licenses.
+set(mac_licenses "${CMAKE_SOURCE_DIR}/LICENSE" "${CMAKE_SOURCE_DIR}/THIRD-PARTY-LICENSES")
+set_source_files_properties(${mac_licenses} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+
+set(MACOSXResources ${mac_licenses} ${bundle_icon} ${pdf_docs} ${pdf_docs_2} ${pdf_docs_4} ${rt_db} ${mac_translations} ${examples} ${mac_docx_template} ${mac_docx_template_2} ${mac_docx_template_3} ${mac_docx_template_4} ${validations_data_en10211} ${validations_data_en10077} ${validations_data_common} ${tutorial_data} ${pdf_docs_3})
 
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0")
 

@@ -3,7 +3,7 @@
 ## 5.0.5 (à paraître)
 
 - **Corrigé** : interface très lente sous Linux avec Wayland (survol, zoom, dessin).
-- **Ajouté** : fichiers AUTHORS et CHANGELOG.
+- **Ajouté** : fichiers AUTHORS, CHANGELOG et THIRD-PARTY-LICENSES.
 
 ## 5.0.4 (30/12/2026)
 

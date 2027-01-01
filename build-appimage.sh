@@ -94,6 +94,9 @@ rm -rf "$APPDIR"
 DESTDIR="$APPDIR" \
     cmake --install "$BUILD_DIR"
 
+# Licenses.
+install -Dm644 -t "$APPDIR/usr/share/doc/conducteo" "$SOURCE_DIR/LICENSE" "$SOURCE_DIR/THIRD-PARTY-LICENSES"
+
 # Deploy libraries.
 echo "=== Deploy dependencies ==="
 

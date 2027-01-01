@@ -71,6 +71,10 @@ install(FILES ${CMAKE_SOURCE_DIR}/install/windows/msvcp140_2.dll DESTINATION . C
 install(FILES ${CMAKE_SOURCE_DIR}/install/windows/vcruntime140.dll DESTINATION . COMPONENT application)
 install(FILES ${CMAKE_SOURCE_DIR}/install/windows/vcruntime140_1.dll DESTINATION . COMPONENT application)
 
+# Licenses.
+install(FILES ${CMAKE_SOURCE_DIR}/LICENSE DESTINATION . COMPONENT application)
+install(FILES ${CMAKE_SOURCE_DIR}/THIRD-PARTY-LICENSES DESTINATION . COMPONENT application)
+
 # libz.
 install(FILES ${ZLIB_DLL} DESTINATION . COMPONENT application)
 
