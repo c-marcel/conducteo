@@ -273,7 +273,7 @@ void ModelViewer::mouseMoveEvent(QMouseEvent *event)
         _hideRotation=true;
 
         _mouseClickPoint=event->pos();
-        repaint();
+        update();
     }
 
     // Volume elements translation.
@@ -288,7 +288,7 @@ void ModelViewer::mouseMoveEvent(QMouseEvent *event)
         _dxPointTranslation=dx;
         _dyPointTranslation=dy;
         
-        repaint();
+        update();
     }
 
     // Selection rotation.
@@ -301,7 +301,7 @@ void ModelViewer::mouseMoveEvent(QMouseEvent *event)
         double dy=y-_rotation.center().y();
         double angle=atan2(dy, dx)*180.0/M_PI;
         _rotation.setAngle(angle);
-        repaint();
+        update();
     }
 
     // Mouse cursor.
@@ -525,7 +525,7 @@ void ModelViewer::mouseMoveEvent(QMouseEvent *event)
         }
     }
 
-    repaint();
+    update();
 }
 
 Qt::CursorShape ModelViewer::cursorFromResizeType(ResizeType type) const
@@ -574,7 +574,7 @@ void ModelViewer::updateRectangleGeometry(double x, double y)
         double height=y-rectangle->y();
         rectangle->setWidth(width);
         rectangle->setHeight(height);
-        repaint();
+        update();
 
         emit mouseDimensionChanged(std::fabs(width), std::fabs(height));
     }
@@ -589,7 +589,7 @@ void ModelViewer::updateCircleGeometry(double x, double y)
         double dy=y-circle->y();
         double radius=sqrt(dx*dx+dy*dy);
         circle->setRadius(radius);
-        repaint();
+        update();
 
         emit mouseDimensionChanged(2.0*radius, 2.0*radius);
     }
@@ -1129,7 +1129,7 @@ void ModelViewer::finalizeScaleDefinition()
 
     _imageScale.clear();
     _currentMode = Idle;
-    repaint();
+    update();
 }
 
 void ModelViewer::surfaceSelection(QPoint &pos)
@@ -1171,7 +1171,7 @@ void ModelViewer::setPhysic(QPoint &pos)
         std::string id=StatesManager::instance()->currentBoundaryConditionId();
         SetSurfaceBoundaryCondition *action=new SetSurfaceBoundaryCondition(model, id, x, y, precision);
         ActionsManager::instance()->exec(action);
-        repaint();
+        update();
     }
 
     // Look for a volume.
@@ -1185,7 +1185,7 @@ void ModelViewer::setPhysic(QPoint &pos)
             ActionsManager::instance()->exec(action);
 
             emit materialUsed(id.c_str());
-            repaint();
+            update();
         }
     }
 }
@@ -1207,7 +1207,7 @@ void ModelViewer::setEnvironment(QPoint &pos)
         std::string id=StatesManager::instance()->currentEnvironmentId();
         SetSurfaceEnvironment *action=new SetSurfaceEnvironment(model, id, x, y, precision);
         ActionsManager::instance()->exec(action);
-        repaint();
+        update();
     }
 }
 
@@ -1334,7 +1334,7 @@ void ModelViewer::selectVolume(const QPoint &point, Qt::KeyboardModifiers modifi
     }
     
     StatesManager::instance()->changed();
-    repaint();
+    update();
 }
 
 void ModelViewer::updateRotationCenter()
@@ -1367,7 +1367,7 @@ void ModelViewer::deleteCurrentDrawnVolume()
     if (_currentDrawnVolume)
         delete _currentDrawnVolume;
     _currentDrawnVolume=0;
-    repaint();
+    update();
 }
 
 void ModelViewer::drawRectangle(const QPoint &point, bool snap)
@@ -1559,7 +1559,7 @@ void ModelViewer::finalizeArrow()
     ActionsManager::instance()->exec(action);
 
     _arrowPoint.clear();
-    repaint();
+    update();
 }
 
 void ModelViewer::finalizeAngleData()
@@ -1695,7 +1695,7 @@ void ModelViewer::updateEllipseGeometry(double x, double y)
         double dy=y-ellipse->y();
         ellipse->setHorizontalRadius(dx);
         ellipse->setVerticalRadius(dy);
-        repaint();
+        update();
 
         emit mouseDimensionChanged(std::fabs(dx), std::fabs(dy));
     }
@@ -1721,7 +1721,7 @@ void ModelViewer::finalizeEllipse()
             emit materialUsed(id.c_str());
     }
 
-    repaint();
+    update();
 }
 
 void ModelViewer::mouseReleaseEvent(QMouseEvent *event)
@@ -1863,7 +1863,7 @@ void ModelViewer::mouseReleaseEvent(QMouseEvent *event)
     }
     
     updateRotationCenter();
-    repaint();
+    update();
 }
 
 void ModelViewer::mouseDoubleClickEvent(QMouseEvent *event)
@@ -1907,7 +1907,7 @@ void ModelViewer::updateText(Annotation *annotation)
     UpdateTextAnnotationContent *action=new UpdateTextAnnotationContent(model, annotation->id(), text.toStdString());
     ActionsManager::instance()->exec(action);
 
-    repaint();
+    update();
 }
 
 void ModelViewer::selectVolumesUnderMouseSelection()
@@ -2294,7 +2294,7 @@ void ModelViewer::keyPressEvent(QKeyEvent *event)
         _currentMode=Idle;
         _dxTranslation=0.0;
         _dyTranslation=0.0;
-        repaint();
+        update();
     }
 
     // Cancel selection rotation.
@@ -2302,14 +2302,14 @@ void ModelViewer::keyPressEvent(QKeyEvent *event)
     {
         _currentMode=Idle;
         _rotation.setAngle(0.0);
-        repaint();
+        update();
     }
 
     // Cancel image scaling.
     else if (_currentMode==ScaleImage)
     {
         _currentMode=Idle;
-        repaint();
+        update();
     }
 
     // Annotations.
@@ -2353,7 +2353,7 @@ void ModelViewer::finalizeRectangle()
 
     emit hideMouseDimension();
 
-    repaint();
+    update();
 }
 
 void ModelViewer::finalizeCircle()
@@ -2376,7 +2376,7 @@ void ModelViewer::finalizeCircle()
             emit materialUsed(id.c_str());
     }
 
-    repaint();
+    update();
 }
 
 void ModelViewer::paintEvent(QPaintEvent *event)
@@ -3746,7 +3746,7 @@ void ModelViewer::statesChanged()
     _mouseOverVolume = 0;
 
     updateRotationCenter();
-    repaint();
+    update();
 }
 
 void ModelViewer::en13370Open()
@@ -3766,7 +3766,7 @@ void ModelViewer::en13370Open()
 
 void ModelViewer::zoomChanged()
 {
-    repaint();
+    update();
 }
 
 void ModelViewer::applyTheme()
@@ -4761,7 +4761,7 @@ void ModelViewer::addText(const QPoint &point)
     AddAnnotation *action=new AddAnnotation(model, annotation);
     ActionsManager::instance()->exec(action);
 
-    repaint();
+    update();
 }
 
 void ModelViewer::drawAnnotation(QPainter &painter, Annotation *annotation)
