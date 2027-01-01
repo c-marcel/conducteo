@@ -1,7 +1,7 @@
-// conducteö - free software for 2d thermal bridges computation.
-// Copyright (C) 2009-2020, Clément MARCEL.
+// conducteo - free software for 2d thermal bridges computation.
+// Copyright (C) 2009-2027, C. MARCEL and the conducteo contributors (see AUTHORS).
 //
-// This file is part of conducteö software.
+// This file is part of conducteo software.
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -549,7 +549,7 @@ void MainWindow::aboutRequested()
     text+="&nbsp;&nbsp;&nbsp;• "+_tr("AboutText7")+"<br/><br/>";
     text+=_tr("AboutText8");
     text+=_tr("AboutText9");
-    text+="<br/>Copyright 2009-2026";
+    text+="<br/>Copyright 2009-2027";
     dialog.setText(text);
     dialog.setWindowModality(Qt::ApplicationModal);
     QIcon icon(":/icon.png");
@@ -781,7 +781,7 @@ void MainWindow::saveAsRequested()
     QFileInfo info(f);
     LocalData::instance()->setParameter("last-path", info.absolutePath().toStdString());
 
-    // conducteö file format.
+    // conducteo file format.
     if (info.suffix().toLower()=="c2d")
     {
         // Add into last project list.

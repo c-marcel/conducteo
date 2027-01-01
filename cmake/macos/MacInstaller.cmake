@@ -63,5 +63,5 @@ set(MACOSX_BUNDLE_LONG_VERSION_STRING  "${CONDUCTEO_VERSION_MAJOR}.${CONDUCTEO_V
 set(MACOSX_BUNDLE_BUNDLE_NAME          "conducteo"                                                                        )
 set(MACOSX_BUNDLE_SHORT_VERSION_STRING "${CONDUCTEO_VERSION_MAJOR}.${CONDUCTEO_VERSION_MINOR}"                            )
 set(MACOSX_BUNDLE_BUNDLE_VERSION       "${CONDUCTEO_VERSION_MAJOR}.${CONDUCTEO_VERSION_MINOR}.${CONDUCTEO_VERSION_PATCH}" )
-set(MACOSX_BUNDLE_COPYRIGHT            "C. MARCEL - 2009-2026"                                                            )
+set(MACOSX_BUNDLE_COPYRIGHT            "C. MARCEL - 2009-2027"                                                            )
 	

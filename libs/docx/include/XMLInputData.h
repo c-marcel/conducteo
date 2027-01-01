@@ -1,7 +1,7 @@
-// conducteö - free software for 2d thermal bridges computation.
-// Copyright (C) 2009-2019, Clément MARCEL.
+// conducteo - free software for 2d thermal bridges computation.
+// Copyright (C) 2009-2027, C. MARCEL and the conducteo contributors (see AUTHORS).
 //
-// This file is part of conducteö software.
+// This file is part of conducteo software.
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
