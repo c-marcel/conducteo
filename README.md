@@ -1,60 +1,62 @@
-**What is conducteo ?**
+# conducteo
 
-conducteo is a free software for calculating thermal bridges in accordance with the EN 10211 standard.
+*[English version](README.en.md)*
 
-**What license is applied ?**
+**conducteo est un logiciel libre de simulation numérique des ponts thermiques en deux dimensions**, selon la norme EN 10211. Il est développé depuis 2009 et fonctionne sous Windows, macOS et Linux.
 
-conducteo is a free software released under the GPLv3 license.
+![Champ de températures à la jonction entre un mur isolé et une menuiserie, calculé avec conducteo](documentation/readme/conducteo.png)
 
-**How to install conducteo ?**
+## Ce que fait conducteo
 
-Download & execute conducteo installers for Microsoft Windows, Mac OS X or Debian Linux.
+- Calcul des flux de chaleur, des températures, des coefficients linéiques ψ, des coefficients U et des conductivités équivalentes, en régime permanent
+- Menuiseries (EN 10077-2), planchers en contact avec le sol (EN 13370), coefficients de transmission thermique (EN 6946)
+- Ponts thermiques entre plus de deux ambiances
+- Risques de condensation par la méthode de Glaser
+- Import de fichiers DXF et de modèles THERM
+- Rapports de calcul aux formats PDF et DocX
 
-**How to build conducteo ?**
+## Installer
 
-Requirements:
+Les installeurs pour Windows et macOS, ainsi que l'AppImage pour Linux, se trouvent dans la rubrique « Releases » de cette page.
 
-- CMake
-- c++ compiler
-- Qt 6 (+ Qt6 SVG)
-- (Windows only) NSIS: Nullsoft Scriptable Install System
+Sous Debian (testing et sid), conducteo fait partie de la distribution :
 
-**Library dependencies**
+```bash
+sudo apt install conducteo
+```
 
-conducteo uses the following dependencies:
+## Documentation
 
-- Qt 6
-- Eigen
-- tinyxml (version 1)
-- dxflib
-- libzip
-- zlib
-- nlohmann-json
+- [Prise en main](install/documentation/quickstart.pdf)
+- [Manuel d'utilisation](install/documentation/documentation.pdf)
+- [Tutoriel](install/documentation/tutorial.pdf)
 
-**How to build conducteo**
+## Validation
 
-By default, CMake sets `CONDUCTEO_USE_BUNDLED_DEPS` to:
+Les résultats de conducteo sont comparés à des références publiées ou indépendantes :
 
-- `ON` for Windows and macOS
-- `OFF` for Linux
+- les cas de validation des normes EN 10211 et EN 10077-2 ;
+- des calculs réalisés avec THERM et TRISCO ;
+- les valeurs tabulées de la RT 2012.
 
-When enabled, conducteo uses the third-party dependencies bundled
-in the `deps/` directory.
+Tout est détaillé dans le [dossier de validation](install/documentation/validations.pdf). Ces vérifications sont aussi automatisées, et chacun peut les relancer.
 
-When disabled, conducteo uses system-installed libraries.
+## Contribuer
 
-Qt 6 is always an external dependency.
+**conducteo est maintenu, et cherche des co-mainteneurs** pour continuer à vivre et à évoluer.
 
-The option can be overridden during CMake configuration:
+Il n'est pas nécessaire de savoir programmer pour aider. Vous pouvez :
 
-`bash
-cmake -S . -B build -DCONDUCTEO_USE_BUNDLED_DEPS=ON`
+- signaler un problème ou proposer une idée ;
+- traduire en anglais la documentation et la base de matériaux ;
+- tester les nouvelles versions sous Windows, macOS ou Linux ;
+- proposer de nouveaux cas de validation ;
+- corriger ou développer, en C++ et Qt.
 
-If any, the dependencies can be downloaded here:
-- Eigen: https://gitlab.com/libeigen/eigen
-- dxflib: https://github.com/qcad/qcad/tree/master/src/3rdparty/dxflib
-- tinyxml: https://sourceforge.net/projects/tinyxml
-- zlib: https://zlib.net/
-- libzip: https://github.com/nih-at/libzip
-- nlohmann-json: https://github.com/nlohmann/json
+Pour commencer, ou simplement pour en discuter, [ouvrez un ticket](https://github.com/conducteo/conducteo/issues).
 
+## Auteurs et licence
+
+conducteo a été créé par Clément MARCEL, avec l'aide des personnes citées dans le fichier [AUTHORS](AUTHORS). L'historique des versions se trouve dans le fichier [CHANGELOG](CHANGELOG.md).
+
+conducteo est distribué sous licence [GNU GPL version 3](LICENSE) ou ultérieure. Les licences des bibliothèques utilisées figurent dans le fichier [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES).

@@ -47,6 +47,8 @@ Source code: https://gitlab.com/libeigen/eigen
 dxflib
 ==============================================================================
 
+Source code: https://github.com/qcad/qcad/tree/master/src/3rdparty/dxflib
+
 Copyright (C) 2001-2013 RibbonSoft, GmbH. All rights reserved.
 
 This file is free software; you can redistribute it and/or modify
@@ -62,6 +64,8 @@ In conducteo, dxflib is used under the GPL version 3 (see LICENSE).
 ==============================================================================
 libzip
 ==============================================================================
+
+Source code: https://github.com/nih-at/libzip
 
 Copyright (C) 1999-2026 Dieter Baron and Thomas Klausner
 
@@ -99,6 +103,8 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 zlib
 ==============================================================================
 
+Source code: https://zlib.net/
+
 Copyright notice:
 
  (C) 1995-2026 Jean-loup Gailly and Mark Adler
@@ -126,6 +132,8 @@ Copyright notice:
 nlohmann/json
 ==============================================================================
 
+Source code: https://github.com/nlohmann/json
+
 MIT License 
 
 Copyright (c) 2013-2026 Niels Lohmann
@@ -152,6 +160,8 @@ SOFTWARE.
 TinyXML
 ==============================================================================
 
+Source code: https://sourceforge.net/projects/tinyxml
+
 www.sourceforge.net/projects/tinyxml
 Original code by Lee Thomason (www.grinninglizard.com)
 
@@ -177,6 +187,8 @@ distribution.
 ==============================================================================
 Tabler Icons (some icons have been modified)
 ==============================================================================
+
+Source code: https://github.com/tabler/tabler-icons
 
 MIT License
 

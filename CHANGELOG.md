@@ -39,7 +39,7 @@ Première version disponible dans Debian. Merci à Wookey, qui a accompagné l'e
 
 ## 5.0.0 (28/04/2026)
 
-- **Modifié** : passage de Qt 5 à Qt 6, mise à jour d'Eigen et de Boost (Jacques Chareyron).
+- **Modifié** : passage de Qt 5 à Qt 6, mise à jour d'Eigen et de Boost (Jacques Charreyron).
 - **Ajouté** : paquet Debian.
 
 ## 4.0.1 (25/02/2020)
